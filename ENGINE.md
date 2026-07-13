@@ -4,7 +4,7 @@
 
 The `Helium` target is a native SwiftUI shell around `WKWebView`. This is the supported global App Store lane and works on both iPhone and iPad. It also gives the app Safari's current engine security updates, passkeys, media stack, process isolation, Intelligent Tracking Prevention, and system accessibility integration.
 
-The Shields layer uses WebKit content rules rather than pretending the app controls engine internals. Rules can block resource loads and cookies, hide page elements, upgrade known hosts to HTTPS, and exempt a site when the user lowers its shield.
+The Shields layer uses Brave's actual `adblock-rust` iOS conversion code and Brave's pinned default iOS filter components. The supported output is installed as WebKit content rules, which can block resource loads and cookies, hide page elements, upgrade known hosts to HTTPS, and exempt a site when the user lowers its shield. Public WKWebView still cannot run every Brave/uBO scriptlet or Chromium network hook.
 
 ## Research lane: un-Googled Blink
 

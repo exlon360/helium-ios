@@ -14,27 +14,27 @@ struct AddressResolutionTests {
         #expect(result?.kind == .direct)
     }
 
-    @Test func schemelessDomainGetsHTTPS() {
+    @Test func schemelessDomainEntersTheHTTPSUpgradePipeline() {
         #expect(
             BrowserAddressResolver().resolve("example.com/articles/1")?.absoluteString
-                == "https://example.com/articles/1"
+                == "http://example.com/articles/1"
         )
     }
 
     @Test func localhostAndIPAddressesAreNavigable() {
         #expect(
             BrowserAddressResolver().resolve("localhost:8080/health")?.absoluteString
-                == "https://localhost:8080/health"
+                == "http://localhost:8080/health"
         )
         #expect(
             BrowserAddressResolver().resolve("192.168.1.8:3000")?.absoluteString
-                == "https://192.168.1.8:3000"
+                == "http://192.168.1.8:3000"
         )
     }
 
     @Test func invalidNumericAddressBecomesSearch() {
         let result = BrowserAddressResolver().resolveDetailed("999.999.999.999")
-        #expect(result?.kind == .search(query: "999.999.999.999", engine: .google))
+        #expect(result?.kind == .search(query: "999.999.999.999", engine: .duckDuckGo))
     }
 
     @Test func wordsAndEmailsBecomeSearches() throws {
@@ -52,7 +52,7 @@ struct AddressResolutionTests {
 
     @Test func unsupportedSchemesBecomeSearches() {
         let result = BrowserAddressResolver().resolveDetailed("javascript:alert(1)")
-        #expect(result?.kind == .search(query: "javascript:alert(1)", engine: .google))
+        #expect(result?.kind == .search(query: "javascript:alert(1)", engine: .duckDuckGo))
     }
 
     @Test func aboutBlankIsAllowed() {
@@ -77,8 +77,8 @@ struct AddressResolutionTests {
     }
 
     @Test func unknownBangFallsBackToSearchUnchanged() {
-        let result = BrowserAddressResolver(searchEngine: .brave).resolveDetailed("!unknown query")
-        #expect(result?.kind == .search(query: "!unknown query", engine: .brave))
+        let result = BrowserAddressResolver(searchEngine: .qwant).resolveDetailed("!unknown query")
+        #expect(result?.kind == .search(query: "!unknown query", engine: .qwant))
     }
 
     @Test func bangQueryCannotInjectAnotherParameter() throws {

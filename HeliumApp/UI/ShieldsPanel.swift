@@ -1,12 +1,19 @@
-import SwiftUI
 import HeliumCore
+import SwiftUI
 
 struct ShieldsPanel: View {
+    private enum Scope: String, CaseIterable, Identifiable {
+        case site = "This site"
+        case global = "All sites"
+        var id: String { rawValue }
+    }
+
     @EnvironmentObject private var browser: BrowserStore
     @ObservedObject var tab: BrowserTab
     @State private var isShowingMore = false
+    @State private var scope: Scope = .site
 
-    private let panelWidth: CGFloat = 266
+    private let panelWidth: CGFloat = 286
 
     var body: some View {
         GeometryReader { proxy in
@@ -28,15 +35,14 @@ struct ShieldsPanel: View {
     private var panel: some View {
         VStack(spacing: 0) {
             hostHeader
+            scopePicker
             powerControl
             statistics
             actionRow
-
             if isShowingMore {
                 expandedProtections
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-
             moreLessFooter
         }
         .background(HeliumTheme.window)
@@ -59,33 +65,50 @@ struct ShieldsPanel: View {
             .accessibilityLabel("Shields for \(host)")
     }
 
+    private var scopePicker: some View {
+        Picker("Settings scope", selection: $scope) {
+            ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .padding(10)
+        .background(HeliumTheme.raised)
+        .overlay(alignment: .bottom) { sectionDivider }
+    }
+
     private var powerControl: some View {
-        Button {
-            siteShieldBinding.wrappedValue.toggle()
-        } label: {
-            Image(systemName: "power")
-                .font(.system(size: 88, weight: .medium))
-                .symbolRenderingMode(.monochrome)
-                .foregroundStyle(shieldsEnabled ? HeliumTheme.shieldAccent : HeliumTheme.tertiaryText)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(Rectangle())
+        Button { toggleCurrentScope() } label: {
+            VStack(spacing: 5) {
+                Image(systemName: "power")
+                    .font(.system(size: 66, weight: .medium))
+                    .symbolRenderingMode(.monochrome)
+                    .foregroundStyle(shieldsEnabled ? HeliumTheme.shieldAccent : HeliumTheme.tertiaryText)
+                Text(shieldsEnabled ? "Shields are up" : "Shields are down")
+                    .font(.system(size: 12, weight: .semibold))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(height: 128)
+        .frame(height: 118)
         .background(HeliumTheme.window)
-        .accessibilityLabel(shieldsEnabled ? "Turn shields off for this site" : "Turn shields on for this site")
-        .accessibilityValue(shieldsEnabled ? "On" : "Off")
+        .accessibilityLabel(shieldsEnabled ? "Turn shields off" : "Turn shields on")
+        .accessibilityValue(scope.rawValue)
         .overlay(alignment: .bottom) { sectionDivider }
     }
 
     private var statistics: some View {
-        VStack(spacing: 12) {
-            metric(title: "Blocked on this page", value: "0")
-            metric(title: "Domains connected", value: "0 out of 0")
-            metric(title: "Blocked since install", value: "0")
+        VStack(spacing: 9) {
+            metric(title: "Estimated rule matches", value: "\(tab.privacyMetrics.estimatedRuleMatches)")
+            metric(title: "Observed domains", value: "\(tab.privacyMetrics.observedDomains)")
+            metric(title: "WebKit rules", value: tab.privacyMetrics.ruleState.title)
+            Text("Best-effort estimates — public WKWebView does not report exact blocked requests.")
+                .font(.system(size: 9))
+                .foregroundStyle(HeliumTheme.tertiaryText)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 14)
         }
-        .padding(.vertical, 12)
-        .frame(height: 156)
+        .padding(.vertical, 11)
+        .frame(minHeight: 142)
         .frame(maxWidth: .infinity)
         .background(HeliumTheme.window)
         .accessibilityElement(children: .combine)
@@ -93,37 +116,35 @@ struct ShieldsPanel: View {
     }
 
     private func metric(title: String, value: String) -> some View {
-        VStack(spacing: 0) {
+        HStack {
             Text(title)
-            Text(value)
+            Spacer(minLength: 8)
+            Text(value).foregroundStyle(HeliumTheme.secondaryText)
         }
-        .font(.system(size: 15, weight: .regular))
-        .lineLimit(1)
+        .font(.system(size: 13))
+        .padding(.horizontal, 14)
     }
 
     private var actionRow: some View {
         HStack(spacing: 20) {
             Spacer(minLength: 0)
-
             Button {
+                scope = .site
                 showMore()
             } label: {
-                Image(systemName: "list.bullet.rectangle")
-                    .frame(width: 44, height: 44)
+                Image(systemName: "list.bullet.rectangle").frame(width: 44, height: 44)
             }
-            .accessibilityLabel("Show protection details")
-
+            .accessibilityLabel("Show this site's protection details")
             Button {
+                scope = .global
                 showMore()
             } label: {
-                Image(systemName: "gearshape.2.fill")
-                    .frame(width: 44, height: 44)
+                Image(systemName: "gearshape.2.fill").frame(width: 44, height: 44)
             }
-            .accessibilityLabel("Show shield settings")
+            .accessibilityLabel("Show global shield settings")
         }
         .font(.system(size: 20, weight: .medium))
         .buttonStyle(.plain)
-        .foregroundStyle(HeliumTheme.primaryText)
         .padding(.horizontal, 9)
         .frame(height: 44)
         .background(HeliumTheme.border)
@@ -132,152 +153,183 @@ struct ShieldsPanel: View {
 
     private var expandedProtections: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Protection level")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(HeliumTheme.secondaryText)
-
-                Picker("Protection level", selection: privacyBinding(\.shieldLevel)) {
-                    ForEach(ShieldLevel.allCases) { level in
-                        Text(level.title).tag(level)
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(scope == .site ? "Site protections" : "Default protections")
+                        .font(.system(size: 12, weight: .semibold))
+                    if scope == .site {
+                        Text(siteStatusText)
+                            .font(.system(size: 9))
+                            .foregroundStyle(HeliumTheme.tertiaryText)
                     }
                 }
-                .labelsHidden()
-                .pickerStyle(.segmented)
+                Spacer()
+                if scope == .site, browser.hasSitePrivacyOverride(for: tab) {
+                    Button("Reset") { browser.resetSitePrivacy(for: tab) }
+                        .font(.system(size: 11, weight: .semibold))
+                }
             }
             .padding(12)
-
             sectionDivider
 
-            VStack(spacing: 0) {
-                protectionToggle("Block ads", keyPath: \.blockAds)
-                protectionToggle("Block trackers", keyPath: \.blockTrackers)
-                protectionToggle("Block third-party cookies", keyPath: \.blockThirdPartyCookies)
-                protectionToggle("Fingerprint protection", keyPath: \.blockFingerprinting)
-                protectionToggle("Upgrade connections to HTTPS", keyPath: \.upgradeConnections)
-                protectionToggle("Block all scripts", keyPath: \.blockScripts, tint: .orange)
-                protectionToggle("Global Privacy Control", keyPath: \.sendGlobalPrivacyControl)
-                protectionToggle("Do Not Track", keyPath: \.sendDoNotTrack, showsDivider: false)
-            }
+            modePicker("Ads & cosmetic filtering", selection: settingBinding(\.adsBlocking, \.adsBlocking))
+            modePicker("Trackers", selection: settingBinding(\.trackersBlocking, \.trackersBlocking))
+            modePicker("Cookies", selection: settingBinding(\.cookieBlocking, \.cookieBlocking))
+            modePicker("HTTPS upgrades", selection: settingBinding(\.httpsUpgrade, \.httpsUpgrade))
+
+            protectionToggle("Fingerprinting protection", global: \.blockFingerprinting, site: \.blockFingerprinting)
+            protectionToggle("Block cookie notices", global: \.blockCookieNotices, site: \.blockCookieNotices)
+            protectionToggle("Block social widgets", global: \.blockSocialWidgets, site: \.blockSocialWidgets)
+            protectionToggle("Block remote fonts", global: \.blockRemoteFonts, site: \.blockRemoteFonts)
+            protectionToggle("Block media", global: \.blockMedia, site: \.blockMedia)
+            protectionToggle("Block popups", global: \.blockPopups, site: \.blockPopups)
+            protectionToggle("Block all scripts", global: \.blockScripts, site: \.blockScripts, tint: .orange)
+            protectionToggle("Global Privacy Control", global: \.sendGlobalPrivacyControl, site: \.sendGlobalPrivacyControl)
+            protectionToggle("Do Not Track", global: \.sendDoNotTrack, site: \.sendDoNotTrack, showsDivider: false)
 
             if let error = browser.privacyError {
                 sectionDivider
-                Text(error)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color.red.opacity(0.9))
+                Text("Rule update failed; the last working rules remain active. \(error)")
+                    .font(.system(size: 10))
+                    .foregroundStyle(Color.orange.opacity(0.95))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
             }
-
             sectionDivider
         }
         .background(HeliumTheme.raised)
     }
 
+    private func modePicker<Value: Hashable & CaseIterable & Identifiable>(
+        _ title: String,
+        selection: Binding<Value>
+    ) -> some View where Value.AllCases: RandomAccessCollection, Value.ID == String {
+        HStack {
+            Text(title)
+            Spacer(minLength: 8)
+            Picker(title, selection: selection) {
+                ForEach(Value.allCases) { value in
+                    Text(String(describing: value).modeTitle).tag(value)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+        }
+        .font(.system(size: 11))
+        .frame(minHeight: 38)
+        .padding(.horizontal, 12)
+        .overlay(alignment: .bottom) { sectionDivider.padding(.leading, 12) }
+    }
+
     private func protectionToggle(
         _ title: String,
-        keyPath: WritableKeyPath<PrivacySettings, Bool>,
+        global: WritableKeyPath<PrivacySettings, Bool>,
+        site: WritableKeyPath<SitePrivacyOverride, Bool?>,
         tint: Color = HeliumTheme.shieldAccent,
         showsDivider: Bool = true
     ) -> some View {
-        Toggle(title, isOn: privacyBinding(keyPath))
-            .font(.system(size: 12))
+        Toggle(title, isOn: settingBinding(global, site))
+            .font(.system(size: 11))
             .tint(tint)
             .controlSize(.mini)
             .frame(minHeight: 36)
             .padding(.horizontal, 12)
             .overlay(alignment: .bottom) {
-                if showsDivider {
-                    sectionDivider
-                        .padding(.leading, 12)
-                }
+                if showsDivider { sectionDivider.padding(.leading, 12) }
             }
     }
 
     private var moreLessFooter: some View {
-        HStack {
-            Button {
-                showMore()
-            } label: {
-                HStack(spacing: 8) {
-                    Text("More")
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .bold))
-                }
-                .frame(minWidth: 74, minHeight: 44, alignment: .leading)
+        Button {
+            withAnimation(.easeInOut(duration: 0.18)) { isShowingMore.toggle() }
+        } label: {
+            HStack {
+                Text(isShowingMore ? "Less" : "More")
+                Spacer()
+                Image(systemName: isShowingMore ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 11, weight: .bold))
             }
-
-            Spacer(minLength: 0)
-
-            Button {
-                hideMore()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "chevron.up")
-                        .font(.system(size: 11, weight: .bold))
-                    Text("Less")
-                }
-                .frame(minWidth: 74, minHeight: 44, alignment: .trailing)
-            }
+            .padding(.horizontal, 12)
+            .frame(height: 38)
         }
         .font(.system(size: 15, weight: .semibold))
         .buttonStyle(.plain)
-        .foregroundStyle(HeliumTheme.primaryText)
-        .padding(.horizontal, 12)
-        .frame(height: 32)
         .background(HeliumTheme.window)
     }
 
     private var sectionDivider: some View {
-        Rectangle()
-            .fill(HeliumTheme.border.opacity(0.9))
-            .frame(height: 1)
-            .accessibilityHidden(true)
+        Rectangle().fill(HeliumTheme.border.opacity(0.9)).frame(height: 1).accessibilityHidden(true)
     }
 
     private func showMore() {
-        withAnimation(.easeInOut(duration: 0.18)) {
-            isShowingMore = true
+        withAnimation(.easeInOut(duration: 0.18)) { isShowingMore = true }
+    }
+
+    private var host: String { tab.url?.host(percentEncoded: false) ?? "newtab.chrome-scheme" }
+
+    private var shieldsEnabled: Bool {
+        scope == .site
+            ? browser.shieldsAreEnabled(for: tab)
+            : browser.preferences.privacy.shieldLevel != .off
+    }
+
+    private var siteStatusText: String {
+        if tab.isPrivate { return "Private override — kept in memory only" }
+        return browser.hasSitePrivacyOverride(for: tab) ? "Customized for \(host)" : "Using global defaults"
+    }
+
+    private func toggleCurrentScope() {
+        if scope == .site {
+            browser.toggleShields(for: tab)
+        } else {
+            var preferences = browser.preferences
+            preferences.privacy.shieldLevel = shieldsEnabled ? .off : .standard
+            browser.preferences = preferences
         }
     }
 
-    private func hideMore() {
-        withAnimation(.easeInOut(duration: 0.18)) {
-            isShowingMore = false
-        }
-    }
-
-    private var shieldsEnabled: Bool { browser.shieldsAreEnabled(for: tab.url) }
-
-    private var host: String {
-        tab.url?.host(percentEncoded: false) ?? "newtab.chrome-scheme"
-    }
-
-    private var siteShieldBinding: Binding<Bool> {
+    private func settingBinding<Value>(
+        _ global: WritableKeyPath<PrivacySettings, Value>,
+        _ site: WritableKeyPath<SitePrivacyOverride, Value?>
+    ) -> Binding<Value> {
         Binding(
-            get: { shieldsEnabled },
-            set: { _ in browser.toggleShields(for: tab) }
-        )
-    }
-
-    private func privacyBinding<Value>(_ keyPath: WritableKeyPath<PrivacySettings, Value>) -> Binding<Value> {
-        Binding(
-            get: { browser.preferences.privacy[keyPath: keyPath] },
+            get: {
+                scope == .global
+                    ? browser.preferences.privacy[keyPath: global]
+                    : browser.effectivePrivacy(for: tab)[keyPath: global]
+            },
             set: { value in
-                var preferences = browser.preferences
-                preferences.privacy[keyPath: keyPath] = value
-                browser.preferences = preferences
+                if scope == .global {
+                    var preferences = browser.preferences
+                    preferences.privacy[keyPath: global] = value
+                    browser.preferences = preferences
+                } else {
+                    browser.updateSitePrivacy(for: tab) { $0[keyPath: site] = value }
+                }
             }
         )
     }
 }
 
-extension ShieldLevel {
+private extension PrivacyRuleState {
     var title: String {
         switch self {
         case .off: "Off"
-        case .standard: "Standard"
-        case .aggressive: "Aggressive"
+        case .active: "Active"
+        case .updating: "Updating"
+        case .lastKnownGood: "Last working set"
+        case .unavailable: "Unavailable"
+        }
+    }
+}
+
+private extension String {
+    var modeTitle: String {
+        switch self {
+        case "thirdParty": "Third-party blocked"
+        case "all": "All blocked"
+        case "allow": "Allow"
+        default: prefix(1).uppercased() + dropFirst()
         }
     }
 }

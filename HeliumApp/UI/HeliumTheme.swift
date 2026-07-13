@@ -1,21 +1,32 @@
 import SwiftUI
+import UIKit
 
 enum HeliumTheme {
-    static let window = Color(red: 0.145, green: 0.145, blue: 0.145)
-    static let sidebar = Color(red: 0.169, green: 0.169, blue: 0.169)
-    static let toolbar = Color(red: 0.169, green: 0.169, blue: 0.169)
-    static let field = Color(red: 0.302, green: 0.302, blue: 0.302)
-    static let content = Color(red: 0.302, green: 0.302, blue: 0.302)
-    static let raised = Color(red: 0.188, green: 0.192, blue: 0.204)
-    static let selected = Color(red: 0.302, green: 0.302, blue: 0.302)
-    static let tile = Color(red: 0.443, green: 0.443, blue: 0.451)
-    static let primaryText = Color(red: 0.91, green: 0.91, blue: 0.92)
-    static let secondaryText = Color(red: 0.66, green: 0.66, blue: 0.68)
-    static let tertiaryText = Color(red: 0.49, green: 0.49, blue: 0.53)
-    static let border = Color(red: 0.26, green: 0.27, blue: 0.28)
-    static let subtleBorder = Color(red: 0.20, green: 0.20, blue: 0.20)
-    static let accent = Color(red: 0.49, green: 0.50, blue: 0.97)
-    static let focus = Color(red: 0.84, green: 0.69, blue: 0.68)
+    // Chromium surfaces sampled from Helium 0.14's default grayscale theme.
+    static let window = adaptive(light: 0.945, dark: 0.082)
+    static let sidebar = adaptive(light: 0.918, dark: 0.118)
+    static let toolbar = adaptive(light: 0.945, dark: 0.082)
+    static let field = adaptive(light: 1.0, dark: 0.253)
+    static let content = adaptive(light: 0.985, dark: 0.225)
+    static let raised = adaptive(light: 0.973, dark: 0.139)
+    static let menu = adaptive(light: 0.984, dark: 0.139)
+    static let menuHover = adaptive(light: 0.902, dark: 0.237)
+    static let selected = adaptive(light: 0.855, dark: 0.286)
+    static let tile = adaptive(light: 0.898, dark: 0.357)
+    static let primaryText = adaptive(light: 0.105, dark: 0.925)
+    static let secondaryText = adaptive(light: 0.35, dark: 0.675)
+    static let tertiaryText = adaptive(light: 0.49, dark: 0.50)
+    static let border = adaptive(light: 0.73, dark: 0.295)
+    static let subtleBorder = adaptive(light: 0.82, dark: 0.205)
+    static let accent = Color(red: 0.45, green: 0.38, blue: 0.96)
+    static let focus = Color(red: 0.82, green: 0.53, blue: 0.54)
     static let shield = Color(red: 0.83, green: 0.13, blue: 0.16)
     static let shieldAccent = Color(red: 0.49, green: 0.64, blue: 0.95)
+
+    private static func adaptive(light: CGFloat, dark: CGFloat) -> Color {
+        Color(uiColor: UIColor { traits in
+            let component = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: component, green: component, blue: component, alpha: 1)
+        })
+    }
 }

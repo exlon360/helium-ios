@@ -4,8 +4,11 @@ struct NewTabView: View {
     @EnvironmentObject private var browser: BrowserStore
     @ObservedObject var tab: BrowserTab
 
+    @AppStorage("helium.newTab.shortcuts") private var savedShortcuts = ""
     @State private var customShortcuts: [QuickLink] = []
     @State private var isAddingShortcut = false
+    @State private var isCustomizing = false
+    @State private var editingShortcutID: UUID?
     @State private var shortcutName = ""
     @State private var shortcutAddress = ""
 
@@ -18,7 +21,7 @@ struct NewTabView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .overlay(alignment: .bottomTrailing) {
-                Button(action: presentShortcutEditor) {
+                Button { isCustomizing = true } label: {
                     Image(systemName: "pencil")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(HeliumTheme.primaryText)
@@ -31,10 +34,17 @@ struct NewTabView: View {
             }
         }
         .background(HeliumTheme.content)
+        .onAppear { restoreShortcuts() }
+        .onChange(of: savedShortcuts) { _, _ in restoreShortcuts(force: true) }
         .sheet(isPresented: $isAddingShortcut) {
             shortcutEditor
                 .presentationDetents([.height(310)])
                 .presentationBackground(HeliumTheme.raised)
+        }
+        .sheet(isPresented: $isCustomizing) {
+            NewTabCustomizationView()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -76,6 +86,14 @@ struct NewTabView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(shortcut.title)
+        .contextMenu {
+            Button("Edit Shortcut", systemImage: "pencil") {
+                presentShortcutEditor(shortcut)
+            }
+            Button("Delete Shortcut", systemImage: "trash", role: .destructive) {
+                deleteShortcut(shortcut.id)
+            }
+        }
     }
 
     private var shortcutEditor: some View {
@@ -91,14 +109,14 @@ struct NewTabView: View {
             }
             .scrollContentBackground(.hidden)
             .background(HeliumTheme.raised)
-            .navigationTitle("Add shortcut")
+            .navigationTitle(editingShortcutID == nil ? "Add shortcut" : "Edit shortcut")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { isAddingShortcut = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add", action: addShortcut)
+                    Button(editingShortcutID == nil ? "Add" : "Save", action: addShortcut)
                         .disabled(!canAddShortcut)
                 }
             }
@@ -112,20 +130,55 @@ struct NewTabView: View {
     }
 
     private func presentShortcutEditor() {
+        editingShortcutID = nil
         shortcutName = ""
         shortcutAddress = ""
         isAddingShortcut = true
     }
 
+    private func presentShortcutEditor(_ shortcut: QuickLink) {
+        editingShortcutID = shortcut.id
+        shortcutName = shortcut.title
+        shortcutAddress = shortcut.address
+        isAddingShortcut = true
+    }
+
     private func addShortcut() {
         guard canAddShortcut else { return }
-        customShortcuts.append(
-            QuickLink(
-                title: shortcutName.trimmingCharacters(in: .whitespacesAndNewlines),
-                address: shortcutAddress.trimmingCharacters(in: .whitespacesAndNewlines)
-            )
+        let updated = QuickLink(
+            id: editingShortcutID ?? UUID(),
+            title: shortcutName.trimmingCharacters(in: .whitespacesAndNewlines),
+            address: shortcutAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         )
+        if let editingShortcutID,
+           let index = customShortcuts.firstIndex(where: { $0.id == editingShortcutID }) {
+            customShortcuts[index] = updated
+        } else {
+            customShortcuts.append(updated)
+        }
+        saveShortcuts()
         isAddingShortcut = false
+        editingShortcutID = nil
+    }
+
+    private func deleteShortcut(_ id: UUID) {
+        customShortcuts.removeAll { $0.id == id }
+        saveShortcuts()
+    }
+
+    private func restoreShortcuts(force: Bool = false) {
+        guard (customShortcuts.isEmpty || force),
+              let data = savedShortcuts.data(using: .utf8),
+              let decoded = try? JSONDecoder().decode([QuickLink].self, from: data) else {
+            return
+        }
+        customShortcuts = decoded
+    }
+
+    private func saveShortcuts() {
+        guard let data = try? JSONEncoder().encode(customShortcuts),
+              let value = String(data: data, encoding: .utf8) else { return }
+        savedShortcuts = value
     }
 }
 
@@ -155,8 +208,193 @@ private struct ShortcutLabel: View {
     }
 }
 
-private struct QuickLink: Identifiable {
-    let id = UUID()
-    let title: String
-    let address: String
+struct QuickLink: Codable, Identifiable, Equatable {
+    let id: UUID
+    var title: String
+    var address: String
+
+    init(id: UUID = UUID(), title: String, address: String) {
+        self.id = id
+        self.title = title
+        self.address = address
+    }
+}
+
+struct NewTabCustomizationView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("helium.newTab.shortcuts") private var savedShortcuts = ""
+    @State private var shortcuts: [QuickLink] = []
+    @State private var isShowingEditor = false
+    @State private var editingID: UUID?
+    @State private var name = ""
+    @State private var address = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    if shortcuts.isEmpty {
+                        ContentUnavailableView(
+                            "No shortcuts",
+                            systemImage: "square.grid.2x2",
+                            description: Text("Add sites to the clean Helium new-tab page.")
+                        )
+                    } else {
+                        ForEach(shortcuts) { shortcut in
+                            Button {
+                                beginEditing(shortcut)
+                            } label: {
+                                HStack(spacing: 11) {
+                                    Image(systemName: "globe")
+                                        .foregroundStyle(HeliumTheme.secondaryText)
+                                        .frame(width: 24)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(shortcut.title)
+                                            .foregroundStyle(HeliumTheme.primaryText)
+                                        Text(shortcut.address)
+                                            .font(.caption)
+                                            .foregroundStyle(HeliumTheme.secondaryText)
+                                            .lineLimit(1)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions {
+                                Button(role: .destructive) {
+                                    delete(shortcut.id)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
+                        }
+                        .onDelete(perform: delete)
+                        .onMove(perform: move)
+                    }
+                } header: {
+                    Text("Shortcuts")
+                } footer: {
+                    Text("Drag while editing to match Helium’s shortcut order.")
+                }
+
+                Section {
+                    Button {
+                        beginAdding()
+                    } label: {
+                        Label("Add shortcut", systemImage: "plus")
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(HeliumTheme.window)
+            .navigationTitle("Customize New Tab")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    EditButton()
+                }
+            }
+            .onAppear(perform: restore)
+            .sheet(isPresented: $isShowingEditor) {
+                editor
+                    .presentationDetents([.height(310)])
+                    .presentationBackground(HeliumTheme.raised)
+            }
+        }
+    }
+
+    private var editor: some View {
+        NavigationStack {
+            Form {
+                TextField("Name", text: $name)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                TextField("URL", text: $address)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+            }
+            .scrollContentBackground(.hidden)
+            .background(HeliumTheme.raised)
+            .navigationTitle(editingID == nil ? "Add shortcut" : "Edit shortcut")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { isShowingEditor = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save", action: saveDraft)
+                        .disabled(!canSave)
+                }
+            }
+        }
+    }
+
+    private var canSave: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+            !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private func beginAdding() {
+        editingID = nil
+        name = ""
+        address = ""
+        isShowingEditor = true
+    }
+
+    private func beginEditing(_ shortcut: QuickLink) {
+        editingID = shortcut.id
+        name = shortcut.title
+        address = shortcut.address
+        isShowingEditor = true
+    }
+
+    private func saveDraft() {
+        guard canSave else { return }
+        let shortcut = QuickLink(
+            id: editingID ?? UUID(),
+            title: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            address: address.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        if let editingID,
+           let index = shortcuts.firstIndex(where: { $0.id == editingID }) {
+            shortcuts[index] = shortcut
+        } else {
+            shortcuts.append(shortcut)
+        }
+        persist()
+        isShowingEditor = false
+    }
+
+    private func delete(_ offsets: IndexSet) {
+        shortcuts.remove(atOffsets: offsets)
+        persist()
+    }
+
+    private func delete(_ id: UUID) {
+        shortcuts.removeAll { $0.id == id }
+        persist()
+    }
+
+    private func move(from source: IndexSet, to destination: Int) {
+        shortcuts.move(fromOffsets: source, toOffset: destination)
+        persist()
+    }
+
+    private func restore() {
+        guard let data = savedShortcuts.data(using: .utf8),
+              let decoded = try? JSONDecoder().decode([QuickLink].self, from: data) else {
+            shortcuts = []
+            return
+        }
+        shortcuts = decoded
+    }
+
+    private func persist() {
+        guard let data = try? JSONEncoder().encode(shortcuts),
+              let string = String(data: data, encoding: .utf8) else { return }
+        savedShortcuts = string
+    }
 }

@@ -1,0 +1,23 @@
+[package]
+name = "helium-brave-adblock"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+name = "helium_brave_adblock"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+# BraveCore 07d37f9e resolves its iOS adblock-cxx dependency to this exact
+# vendored version. Keep the same feature set, plus the iOS converter feature.
+adblock = { version = "=0.12.5", default-features = false, features = ["content-blocking", "full-regex-handling", "debug-info", "css-validation"] }
+serde_json = "=1.0.149"
+
+[profile.release]
+codegen-units = 1
+lto = false
+opt-level = "z"
+panic = "abort"
+strip = "symbols"
