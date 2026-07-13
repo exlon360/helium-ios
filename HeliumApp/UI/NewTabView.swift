@@ -4,6 +4,7 @@ struct NewTabView: View {
     @EnvironmentObject private var browser: BrowserStore
     @ObservedObject var tab: BrowserTab
 
+    @AppStorage("helium.newTab.shortcuts") private var savedShortcuts = ""
     @State private var customShortcuts: [QuickLink] = []
     @State private var isAddingShortcut = false
     @State private var shortcutName = ""
@@ -31,6 +32,7 @@ struct NewTabView: View {
             }
         }
         .background(HeliumTheme.content)
+        .onAppear(perform: restoreShortcuts)
         .sheet(isPresented: $isAddingShortcut) {
             shortcutEditor
                 .presentationDetents([.height(310)])
@@ -125,7 +127,23 @@ struct NewTabView: View {
                 address: shortcutAddress.trimmingCharacters(in: .whitespacesAndNewlines)
             )
         )
+        saveShortcuts()
         isAddingShortcut = false
+    }
+
+    private func restoreShortcuts() {
+        guard customShortcuts.isEmpty,
+              let data = savedShortcuts.data(using: .utf8),
+              let decoded = try? JSONDecoder().decode([QuickLink].self, from: data) else {
+            return
+        }
+        customShortcuts = decoded
+    }
+
+    private func saveShortcuts() {
+        guard let data = try? JSONEncoder().encode(customShortcuts),
+              let value = String(data: data, encoding: .utf8) else { return }
+        savedShortcuts = value
     }
 }
 
@@ -155,8 +173,14 @@ private struct ShortcutLabel: View {
     }
 }
 
-private struct QuickLink: Identifiable {
-    let id = UUID()
+private struct QuickLink: Codable, Identifiable {
+    let id: UUID
     let title: String
     let address: String
+
+    init(id: UUID = UUID(), title: String, address: String) {
+        self.id = id
+        self.title = title
+        self.address = address
+    }
 }

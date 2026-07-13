@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		05B1FECDE4D4BFD62408DDEC /* BrowserWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE666DA7F68C58898E1BB60 /* BrowserWebView.swift */; };
 		0930AB3ADA1117D9AC06D06F /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 769819B7A9120A27F129AB6E /* LibraryView.swift */; };
+		1550B69D58C07A65A46A06A8 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4D74A0D5DCA7F26D1F2A60 /* OnboardingView.swift */; };
+		1B54EB1754FBD647E2816AEE /* InstrumentSans-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 502E063593D1F0323831BC33 /* InstrumentSans-Variable.ttf */; };
 		2E727FEC833AA330B1C99D97 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 27A8C67EEA33D3B3A7CC81F5 /* PrivacyInfo.xcprivacy */; };
 		31F1A88F7C7BF4F1E49294A7 /* LibraryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC345A2A17817FE7B9716A09 /* LibraryModels.swift */; };
 		334097CBF97F0006A8E4B8F5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E3143137C771DBE7CD7B3558 /* Assets.xcassets */; };
@@ -24,9 +26,7 @@
 		95AA530B97D37C2A32101E15 /* PrivacyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB054A17749E42FDC1F69A94 /* PrivacyTests.swift */; };
 		974CAE19D56AB944FE40B736 /* HeliumTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3242C6A3B13DB9E8BF322E /* HeliumTheme.swift */; };
 		99E54A09C0D628E2F6ED8A1B /* HeliumCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CDCC94E97E4C17A8D5FB7B29 /* HeliumCore.framework */; };
-		B5B6E0C1BC1D5413CC260C4D /* HeliumCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = CDCC94E97E4C17A8D5FB7B29 /* HeliumCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		BC68238ED6E7470762BF627D /* BrowserTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF0492A83D4E6E769F541C9 /* BrowserTab.swift */; };
-		D6B52DCBD051B244B34945AD /* HeliumCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = CDCC94E97E4C17A8D5FB7B29 /* HeliumCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E663DAED4F8996050A85A5D6 /* TabStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = C69301479BB36B7CAD316C64 /* TabStrip.swift */; };
 		F0FA76BAF11F31C449421B0C /* BrowserChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC82CB7EE3299A3473ED7259 /* BrowserChrome.swift */; };
 		F21AA04BEC9DE1E0A8E2AC78 /* LibraryModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBFFA06448207DCE60BD176C /* LibraryModelsTests.swift */; };
@@ -58,31 +58,6 @@
 		};
 /* End PBXContainerItemProxy section */
 
-/* Begin PBXCopyFilesBuildPhase section */
-		3DAFFF65FB4A1E40A6BD9580 /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				D6B52DCBD051B244B34945AD /* HeliumCore.framework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		950BE1E5D52C9C2C85FD7499 /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				B5B6E0C1BC1D5413CC260C4D /* HeliumCore.framework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
 		01B59A5DA9FAC2EDDA3B0598 /* Helium.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Helium.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0456E71384D5365A830F1233 /* HeliumTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HeliumTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -91,8 +66,10 @@
 		1954F33D499D2FD626825BB0 /* AddressResolution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressResolution.swift; sourceTree = "<group>"; };
 		1A52387B27997B5CC08E76F2 /* BrowserRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserRootView.swift; sourceTree = "<group>"; };
 		27A8C67EEA33D3B3A7CC81F5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		502E063593D1F0323831BC33 /* InstrumentSans-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSans-Variable.ttf"; sourceTree = "<group>"; };
 		527AD316C93D4022BABFD182 /* BrowserStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserStore.swift; sourceTree = "<group>"; };
 		5B2321DC939B3C7D5C2FD6D7 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		5E4D74A0D5DCA7F26D1F2A60 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		769819B7A9120A27F129AB6E /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		7BE666DA7F68C58898E1BB60 /* BrowserWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserWebView.swift; sourceTree = "<group>"; };
 		A4EFBE7BED0F3BBA47459D6B /* HeliumApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeliumApp.swift; sourceTree = "<group>"; };
@@ -135,6 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				E3143137C771DBE7CD7B3558 /* Assets.xcassets */,
+				502E063593D1F0323831BC33 /* InstrumentSans-Variable.ttf */,
 				27A8C67EEA33D3B3A7CC81F5 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
@@ -203,6 +181,7 @@
 				AD3242C6A3B13DB9E8BF322E /* HeliumTheme.swift */,
 				769819B7A9120A27F129AB6E /* LibraryView.swift */,
 				AD0B4E32A728255D20EA611E /* NewTabView.swift */,
+				5E4D74A0D5DCA7F26D1F2A60 /* OnboardingView.swift */,
 				5B2321DC939B3C7D5C2FD6D7 /* SettingsView.swift */,
 				07A3F8B8EA7068D647EEA1B1 /* ShieldsPanel.swift */,
 				C69301479BB36B7CAD316C64 /* TabStrip.swift */,
@@ -255,7 +234,6 @@
 			buildPhases = (
 				A5D085A5CF3C5652A5ECDB87 /* Sources */,
 				512190D5492118334EBA578A /* Frameworks */,
-				950BE1E5D52C9C2C85FD7499 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -276,7 +254,6 @@
 				0E560656755365E008DA7DE1 /* Sources */,
 				E9E1A93827E64F6FC9EC38A9 /* Resources */,
 				B8B01B26155C724B535E3FD8 /* Frameworks */,
-				3DAFFF65FB4A1E40A6BD9580 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -352,6 +329,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				334097CBF97F0006A8E4B8F5 /* Assets.xcassets in Resources */,
+				1B54EB1754FBD647E2816AEE /* InstrumentSans-Variable.ttf in Resources */,
 				2E727FEC833AA330B1C99D97 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -372,6 +350,7 @@
 				974CAE19D56AB944FE40B736 /* HeliumTheme.swift in Sources */,
 				0930AB3ADA1117D9AC06D06F /* LibraryView.swift in Sources */,
 				729DCAB48CC96CEA99CE95FE /* NewTabView.swift in Sources */,
+				1550B69D58C07A65A46A06A8 /* OnboardingView.swift in Sources */,
 				F8C6B9BD855A26AC3AA4169C /* SettingsView.swift in Sources */,
 				FFB1CD95575C881529DE3F48 /* ShieldsPanel.swift in Sources */,
 				E663DAED4F8996050A85A5D6 /* TabStrip.swift in Sources */,
@@ -442,6 +421,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MACH_O_TYPE = staticlib;
 				PRODUCT_BUNDLE_IDENTIFIER = computer.helium.community.core;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -498,6 +478,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MACH_O_TYPE = staticlib;
 				PRODUCT_BUNDLE_IDENTIFIER = computer.helium.community.core;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

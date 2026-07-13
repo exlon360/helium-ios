@@ -7,7 +7,17 @@ final class HeliumUITests: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .landscapeLeft
         app = XCUIApplication()
+        app.launchArguments += [
+            "-helium.completedOnboarding", "YES",
+            "-helium.browser.layout", "Vertical",
+            "-helium.theme", "Dark"
+        ]
         app.launch()
+
+        let useDefaults = app.buttons["Use defaults"]
+        if useDefaults.waitForExistence(timeout: 2) {
+            useDefaults.tap()
+        }
     }
 
     func testVerticalTabsAndNewTabShell() {
@@ -19,7 +29,7 @@ final class HeliumUITests: XCTestCase {
             XCTAssertTrue(collapseTabs.waitForExistence(timeout: 3))
         }
 
-        XCTAssertTrue(app.staticTexts["New Tab"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["New tab"].exists)
         XCTAssertTrue(app.buttons["Add shortcut"].exists)
         XCTAssertTrue(app.buttons["Privacy shields"].exists)
         XCTAssertTrue(app.buttons["Helium menu"].exists)
@@ -35,13 +45,21 @@ final class HeliumUITests: XCTestCase {
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
         menu.tap()
 
-        let settings = app.buttons["Settings"]
+        let settings = app.buttons.matching(identifier: "Settings").element(boundBy: 1)
         XCTAssertTrue(settings.waitForExistence(timeout: 3))
         settings.tap()
 
         XCTAssertTrue(app.staticTexts["Settings"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.textFields["Search settings"].exists)
-        XCTAssertTrue(app.staticTexts["Appearance and behavior"].exists)
+        let referenceStateScreenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        referenceStateScreenshot.name = "Helium iPad settings reference state"
+        referenceStateScreenshot.lifetime = .keepAlways
+        add(referenceStateScreenshot)
+
+        let searchSettings = app.buttons["Search settings"]
+        XCTAssertTrue(searchSettings.exists)
+        searchSettings.tap()
+        XCTAssertTrue(app.textFields["Search settings"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Appearance"].exists)
 
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = "Helium iPad settings"
@@ -63,4 +81,5 @@ final class HeliumUITests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
     }
+
 }

@@ -34,7 +34,7 @@ struct AddressResolutionTests {
 
     @Test func invalidNumericAddressBecomesSearch() {
         let result = BrowserAddressResolver().resolveDetailed("999.999.999.999")
-        #expect(result?.kind == .search(query: "999.999.999.999", engine: .google))
+        #expect(result?.kind == .search(query: "999.999.999.999", engine: .duckDuckGo))
     }
 
     @Test func wordsAndEmailsBecomeSearches() throws {
@@ -52,7 +52,7 @@ struct AddressResolutionTests {
 
     @Test func unsupportedSchemesBecomeSearches() {
         let result = BrowserAddressResolver().resolveDetailed("javascript:alert(1)")
-        #expect(result?.kind == .search(query: "javascript:alert(1)", engine: .google))
+        #expect(result?.kind == .search(query: "javascript:alert(1)", engine: .duckDuckGo))
     }
 
     @Test func aboutBlankIsAllowed() {
@@ -77,8 +77,8 @@ struct AddressResolutionTests {
     }
 
     @Test func unknownBangFallsBackToSearchUnchanged() {
-        let result = BrowserAddressResolver(searchEngine: .brave).resolveDetailed("!unknown query")
-        #expect(result?.kind == .search(query: "!unknown query", engine: .brave))
+        let result = BrowserAddressResolver(searchEngine: .qwant).resolveDetailed("!unknown query")
+        #expect(result?.kind == .search(query: "!unknown query", engine: .qwant))
     }
 
     @Test func bangQueryCannotInjectAnotherParameter() throws {

@@ -2,21 +2,23 @@ import Foundation
 
 /// Search services supported by Helium without requiring a remote suggestion service.
 public enum SearchEngine: String, Codable, CaseIterable, Identifiable, Sendable {
-    case google
     case duckDuckGo
-    case brave
-    case bing
     case ecosia
+    case bing
+    case google
+    case qwant
+    case kagi
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
-        case .google: "Google"
         case .duckDuckGo: "DuckDuckGo"
-        case .brave: "Brave Search"
-        case .bing: "Bing"
         case .ecosia: "Ecosia"
+        case .bing: "Bing"
+        case .google: "Google"
+        case .qwant: "Qwant"
+        case .kagi: "Kagi"
         }
     }
 
@@ -25,16 +27,18 @@ public enum SearchEngine: String, Codable, CaseIterable, Identifiable, Sendable 
     public func searchURL(for query: String) -> URL? {
         var components: URLComponents
         switch self {
-        case .google:
-            components = URLComponents(string: "https://www.google.com/search")!
         case .duckDuckGo:
             components = URLComponents(string: "https://duckduckgo.com/")!
-        case .brave:
-            components = URLComponents(string: "https://search.brave.com/search")!
-        case .bing:
-            components = URLComponents(string: "https://www.bing.com/search")!
         case .ecosia:
             components = URLComponents(string: "https://www.ecosia.org/search")!
+        case .bing:
+            components = URLComponents(string: "https://www.bing.com/search")!
+        case .google:
+            components = URLComponents(string: "https://www.google.com/search")!
+        case .qwant:
+            components = URLComponents(string: "https://www.qwant.com/")!
+        case .kagi:
+            components = URLComponents(string: "https://kagi.com/search")!
         }
         components.queryItems = [URLQueryItem(name: "q", value: query)]
         return components.url
@@ -179,14 +183,14 @@ public struct BrowserAddressResolver: Sendable {
     public let bangResolver: BangResolver
 
     public init(
-        searchEngine: SearchEngine = .google,
+        searchEngine: SearchEngine = .duckDuckGo,
         shortcuts: [BangShortcut] = BangShortcut.defaults
     ) {
         self.searchEngine = searchEngine
         self.bangResolver = BangResolver(shortcuts: shortcuts)
     }
 
-    public init(searchEngine: SearchEngine = .google, bangResolver: BangResolver) {
+    public init(searchEngine: SearchEngine = .duckDuckGo, bangResolver: BangResolver) {
         self.searchEngine = searchEngine
         self.bangResolver = bangResolver
     }

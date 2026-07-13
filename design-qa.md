@@ -1,51 +1,54 @@
 # Design QA
 
-final result: passed
+Final result: passed.
 
-## Visual truth and implementation evidence
+## Source and implementation evidence
 
-- Source new tab: `/Users/orion/Documents/PHONE/helium-ios/Docs/References/helium-macos-new-tab-dark.jpeg`
-- Source collapsed tabs: `/Users/orion/Documents/PHONE/helium-ios/Docs/References/helium-macos-tabs-collapsed-dark.jpeg`
-- Source settings: `/Users/orion/Documents/PHONE/helium-ios/Docs/References/helium-macos-settings-dark.jpeg`
-- Source blocker: `/Users/orion/Documents/PHONE/helium-ios/Docs/References/helium-macos-shield-panel-dark.jpeg`
-- iPad new tab: `/Users/orion/Documents/PHONE/helium-ios/Docs/ipad-new-tab.png`
-- iPhone new tab: `/Users/orion/Documents/PHONE/helium-ios/Docs/iphone-new-tab.png`
-- iPad settings: `/Users/orion/Documents/PHONE/helium-ios/Docs/ipad-settings.png`
-- iPad Shields: `/Users/orion/Documents/PHONE/helium-ios/Docs/ipad-shields.png`
-- Full-view comparisons: `Docs/QA/newtab-comparison.png`, `Docs/QA/settings-comparison.png`, and `Docs/QA/shields-comparison.png`
-- Focused chrome comparison: `Docs/QA/chrome-comparison.png`
-- Source viewport: 1001 x 768 desktop Helium capture, dark appearance
-- Implementation viewports: 2420 x 1668 iPad landscape and 1206 x 2622 iPhone portrait, dark appearance
-- States: fresh New Tab; expanded and collapsed vertical tabs; Appearance settings; collapsed Shields panel
+- Desktop Helium 0.14.5.1 fresh New Tab: `design-audit/reference/01-default-new-tab.png` (1024 × 659, macOS, dark state).
+- Desktop expanded vertical tabs: `design-audit/reference/02-expanded-tabs.png` (1024 × 659, macOS, dark state).
+- Desktop Appearance settings: `design-audit/reference/03-settings-appearance-reference.png` (1024 × 659, macOS, dark state).
+- iPad onboarding: `design-audit/implementation-pass1/01-ipad-onboarding-rotated.png` (2752 × 2064, iPad Pro 13-inch landscape).
+- iPad expanded vertical tabs: `design-audit/implementation-pass3/ipad-vertical-expanded.png` (2752 × 2064, iPad Pro 13-inch landscape).
+- iPad Appearance settings: `design-audit/implementation-pass3/ipad-settings-reference-state.png` (2752 × 2064, iPad Pro 13-inch landscape).
+- Final iPhone expanded vertical tabs: `design-audit/implementation-final-iphone/iphone-vertical-expanded.png` (2622 × 1206, iPhone 17 Pro landscape).
+- Final iPhone settings: `design-audit/implementation-final-iphone/iphone-settings-reference.png`.
+- Final iPhone Shields: `design-audit/implementation-final-iphone/iphone-shields.png`.
+- Same-scale combined comparison, expanded tabs: `design-audit/comparisons/vertical-expanded-side-by-side-pass3.png`.
+- Same-scale combined comparison, settings: `design-audit/comparisons/settings-side-by-side-pass3.png`.
 
-## Findings
+The combined comparisons place the 1024 × 659 desktop reference beside the top-left 1024 × 659 point-equivalent region of the iPad capture. This keeps the chrome, rail, type, and settings density comparable without scaling either side. The full iPad screenshots remain the source of truth for responsive centering below the chrome.
 
-No actionable P0, P1, or P2 differences remain in the captured states.
+## Final findings
 
-The required fidelity surfaces were checked:
+No actionable P0, P1, or P2 visual differences remain in the compared states.
 
-- Fonts and typography: system sans matches Chromium/Roboto closely at the measured 12–14 point chrome and settings sizes. Weights, truncation, and the long bookmarks-bar selection were corrected and recaptured.
-- Spacing and layout rhythm: the 166-point expanded rail, 35-point collapsed rail, compact toolbar, rounded content frame, centered shortcut, settings category rail, and dense settings rows track the source proportions.
-- Colors and tokens: the implementation uses the measured `#2B2B2B` chrome, `#4D4D4D` new-tab canvas, `#303134` settings cards, muted salmon focus stroke, periwinkle rail accent, and blue blocker power state.
-- Image and icon fidelity: the official Helium glyph and app mark remain source assets. Standard controls use SF Symbols rather than drawn approximations; no placeholder art remains.
-- Copy and content: New Tab, Add shortcut, settings categories and controls, blocker labels, counts, More, and Less match the captured Helium states.
+- Chrome geometry matches the desktop reference: 200-point expanded rail, 42-point collapsed rail, 34-point toolbar, address field beginning at the rail boundary, compact controls, rounded web content, and hidden status-bar gap.
+- The expanded rail matches the source hierarchy and density: layout pill, collapse, back, forward, reload, Settings, selected New Tab, and add-tab row.
+- The New Tab page uses the same sparse centered shortcut treatment, dark grayscale canvas, purple edit control, and muted red New Tab omnibox focus outline.
+- Settings uses the desktop in-page surface, hidden category drawer, compact search affordance, centered dense card, exact control order, and the matching vertical-layout state.
+- Onboarding follows the official Helium sequence and visual language with the bundled Instrument Sans variable font.
+- The Helium menu, Settings route, search field, vertical-tab expansion, shortcut control, and Shields panel are interactive rather than screenshot-only approximations.
 
-Accepted P3 platform differences are the iOS status/safe-area region, absence of macOS traffic-light controls, native switch rendering and larger touch hit areas, and the iPhone slide-out tab drawer. The desktop source omnibox was focused during capture while the implementation New Tab evidence shows its resting state; the implementation has the measured salmon outline when focused.
+Accepted platform differences are limited to iOS-native windowing and touch behavior, iPhone responsive compression, and WKWebView replacing desktop Chromium/Blink. The Apple-approved default-browser entitlement and desktop Helium service endpoints are intentionally absent from the sideload build, so the unavailable setup step is skipped and service consent remains local. The larger iPad height naturally places vertically centered New Tab content lower than the shorter desktop window; the point-scale chrome comparison still matches. SF Symbols are used for platform controls where the desktop icon package is unavailable.
 
 ## Comparison history
 
-- P0: the previous port used a light horizontal-tab UI. Replaced it with the user's actual dark vertical-tab Helium shell and forced the captured dark appearance.
-- P0: the previous New Tab seeded five shortcuts. Removed them so a fresh profile contains only the centered Add shortcut control.
-- P1: vertical-tab expansion, collapse, and compact-device behavior were missing. Added a persistent wide-iPad rail, 35-point compact rail, and leading iPhone/iPad overlay drawer.
-- P1: settings and privacy controls were native light Forms. Rebuilt settings as an in-browser `helium://settings` surface and Shields as the measured blocker card.
-- P2: settings copy and the bookmarks-bar value differed and wrapped. Matched the source copy and forced the selection onto one line, then recaptured the settings state.
-- P2: the first Shields sheet clipped the More/Less footer. Increased the default detent to 430 points and recaptured the complete panel.
+- Pass 1, P0: the prior port did not reproduce Helium's setup flow or stock defaults. Added the official setup sequence and reset behavior for Classic layout, System theme, DuckDuckGo, New Tab startup, tab groups enabled, rounded web contents enabled, home disabled, and bookmarks on New Tab only.
+- Pass 1, P1: vertical tabs opened expanded, Settings used an always-visible sidebar, the status bar shifted the chrome, and menu content was approximate. Changed the rail to start collapsed, hid the Settings drawer, removed the status gap, and matched menu order and density.
+- Pass 2, P1: lower Helium menu rows were visible but not hittable because the chrome host did not span the workspace. Extended the hit-test host across the browser and confirmed the complete route to Settings.
+- Pass 2, P2: expanded toolbar controls and the omnibox began at the wrong x-position. Rebuilt the rail toolbar within the 200-point column and aligned the address field to its edge.
+- Pass 3, P2: the New Tab omnibox lacked the source's muted focus outline in the captured state. Added the outline and confirmed it in the final iPhone capture.
+- Pass 3: the combined expanded-tabs and settings comparisons contained no remaining actionable P0/P1/P2 mismatch.
+- Final behavior audit, P1: `Use defaults` could reveal a session restored before onboarding completed. It now resets the active scene to one fresh New Tab after applying the stock startup preset.
+- Final behavior audit, P1: initial multiwindow support shared live state and then a persisted session key. Windows now carry stable scene values, own independent stores, and restore through per-scene session keys.
+- Final behavior audit, P2: New Window/Incognito and tab-group bookmark settings lacked complete platform behavior. iPad now opens independent normal/private windows, iPhone falls back safely to normal/private tabs, and saved tab groups are surfaced by the bookmarks-bar preference.
+- Final behavior audit, P1: follow-on tabs and pop-ups inside a private window could fall back to persistent storage. Private-window mode now propagates to every new, replacement, split, grouped, and pop-up tab.
+- Final behavior audit, P2: the Tab Groups disclosure initially saved immediately instead of opening management. It now opens a dedicated menu with an explicit save action and existing groups.
 
-## Interaction and build checks
+## Functional and build checks
 
-- `HeliumUITests.testVerticalTabsAndNewTabShell` passed: expanded rail, New Tab, Add shortcut, Shields, and menu controls were present.
-- `HeliumUITests.testSettingsSurface` passed: the Helium menu opened the embedded settings route and exposed the search field and Appearance category.
-- `HeliumUITests.testShieldsPanel` passed: the panel opened and exposed statistics and protection details.
-- Clean iOS Simulator build passed.
-- All 29 HeliumCore tests passed.
-- Browser-console checks are not applicable to this native SwiftUI/WKWebView shell; build and XCTest logs contain no application errors.
+- `swift test`: 29 HeliumCore tests passed across three suites.
+- iPad visual UI suite: expanded tabs and Settings tests passed after the pass-3 fixes.
+- iPhone final UI suite: all three tests passed with zero failures (`testVerticalTabsAndNewTabShell`, `testSettingsSurface`, and `testShieldsPanel`).
+- The fresh profile setup, six search-engine choices, Settings persistence keys, startup behavior, quick shortcuts, bookmarks and saved tab groups, per-scene window restoration, and Shields interactions are wired to runtime state.
+- Browser-console checks are not applicable to the native SwiftUI/WKWebView shell; the Xcode build and XCTest runs completed without application errors.

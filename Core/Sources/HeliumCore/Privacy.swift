@@ -77,7 +77,7 @@ public struct BrowserPreferences: Codable, Equatable, Sendable {
     public var privacy: PrivacySettings
 
     public init(
-        searchEngine: SearchEngine = .google,
+        searchEngine: SearchEngine = .duckDuckGo,
         privacy: PrivacySettings = PrivacySettings()
     ) {
         self.searchEngine = searchEngine
@@ -91,7 +91,7 @@ public struct BrowserPreferences: Codable, Equatable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        searchEngine = try values.decodeIfPresent(SearchEngine.self, forKey: .searchEngine) ?? .google
+        searchEngine = try values.decodeIfPresent(SearchEngine.self, forKey: .searchEngine) ?? .duckDuckGo
         privacy = try values.decodeIfPresent(PrivacySettings.self, forKey: .privacy) ?? PrivacySettings()
     }
 }

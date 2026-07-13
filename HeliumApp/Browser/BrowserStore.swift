@@ -3,6 +3,17 @@ import Foundation
 import HeliumCore
 import WebKit
 
+struct BrowserTabGroup: Codable, Identifiable, Equatable {
+    struct Item: Codable, Equatable {
+        let title: String
+        let url: URL?
+    }
+
+    let id: UUID
+    var title: String
+    let tabs: [Item]
+}
+
 @MainActor
 final class BrowserStore: ObservableObject {
     @Published private(set) var tabs: [BrowserTab] = []
@@ -16,11 +27,14 @@ final class BrowserStore: ObservableObject {
     }
     @Published private(set) var bookmarks: [Bookmark]
     @Published private(set) var history: [HistoryEntry]
+    @Published private(set) var tabGroups: [BrowserTabGroup]
     @Published private(set) var shieldExceptions: Set<String>
     @Published private(set) var privacyError: String?
 
     private var privacyUpdateTask: Task<Void, Never>?
     private var currentRuleList: WKContentRuleList?
+    private let sessionKey: String
+    private let defaultsToPrivateTabs: Bool
 
     var selectedTab: BrowserTab? {
         guard let selectedTabID else { return tabs.first }
@@ -32,19 +46,21 @@ final class BrowserStore: ObservableObject {
         return tabs.first { $0.id == splitTabID }
     }
 
-    init() {
-        preferences = Self.read(BrowserPreferences.self, key: Keys.preferences) ?? BrowserPreferences(
-            searchEngine: .duckDuckGo
-        )
+    init(sessionID: String = "primary", startsPrivate: Bool = false) {
+        sessionKey = "\(Keys.session).\(sessionID)"
+        defaultsToPrivateTabs = startsPrivate
+        preferences = Self.read(BrowserPreferences.self, key: Keys.preferences) ?? BrowserPreferences()
         bookmarks = Self.read([Bookmark].self, key: Keys.bookmarks) ?? []
         history = Self.read([HistoryEntry].self, key: Keys.history) ?? []
+        tabGroups = Self.read([BrowserTabGroup].self, key: Keys.tabGroups) ?? []
         shieldExceptions = Set(Self.read([String].self, key: Keys.shieldExceptions) ?? [])
 
-        let session = Self.read([SavedTab].self, key: Keys.session) ?? []
+        let shouldRestoreSession = !startsPrivate && UserDefaults.standard.string(forKey: "helium.startup.behavior") == "Continue where you left off"
+        let session = shouldRestoreSession ? (Self.read([SavedTab].self, key: sessionKey) ?? []) : []
         let restored = session.prefix(20).map {
             makeTab(url: $0.url, title: $0.title, isPrivate: false)
         }
-        tabs = restored.isEmpty ? [makeTab()] : restored
+        tabs = startsPrivate ? [makeTab(isPrivate: true)] : (restored.isEmpty ? [makeTab()] : restored)
         selectedTabID = tabs.first?.id
         schedulePrivacyUpdate()
     }
@@ -54,13 +70,24 @@ final class BrowserStore: ObservableObject {
     }
 
     @discardableResult
-    func newTab(isPrivate: Bool = false, select: Bool = true, url: URL? = nil) -> BrowserTab {
-        let tab = makeTab(url: url, isPrivate: isPrivate)
+    func newTab(isPrivate: Bool? = nil, select: Bool = true, url: URL? = nil) -> BrowserTab {
+        let tab = makeTab(url: url, isPrivate: isPrivate ?? defaultsToPrivateTabs)
         tabs.append(tab)
         if select { selectedTabID = tab.id }
         persistSession()
         if currentRuleList == nil { schedulePrivacyUpdate() }
         return tab
+    }
+
+    /// Replaces the active session with Helium's fresh-start state. This is
+    /// intentionally stronger than `newTab()`: onboarding's default preset
+    /// must not reveal tabs restored before the user selected that preset.
+    func resetToFreshNewTab() {
+        let tab = makeTab(isPrivate: defaultsToPrivateTabs)
+        tabs = [tab]
+        selectedTabID = tab.id
+        splitTabID = nil
+        persistSession()
     }
 
     func select(_ tab: BrowserTab) {
@@ -75,7 +102,7 @@ final class BrowserStore: ObservableObject {
         if splitTabID == tab.id { splitTabID = nil }
 
         if tabs.isEmpty {
-            let replacement = makeTab()
+            let replacement = makeTab(isPrivate: defaultsToPrivateTabs)
             tabs = [replacement]
             selectedTabID = replacement.id
         } else if wasSelected {
@@ -160,6 +187,26 @@ final class BrowserStore: ObservableObject {
         persist(history, key: Keys.history)
     }
 
+    func saveCurrentTabsAsGroup() {
+        let items = tabs
+            .filter { !$0.isPrivate }
+            .map { BrowserTabGroup.Item(title: $0.title, url: $0.url) }
+        guard !items.isEmpty else { return }
+        let title = tabGroups.isEmpty ? "Tab group" : "Tab group \(tabGroups.count + 1)"
+        tabGroups.append(BrowserTabGroup(id: UUID(), title: title, tabs: items))
+        persist(tabGroups, key: Keys.tabGroups)
+    }
+
+    func openTabGroup(_ group: BrowserTabGroup) {
+        guard !group.tabs.isEmpty else { return }
+        let opened = group.tabs.map {
+            makeTab(url: $0.url, title: $0.title, isPrivate: defaultsToPrivateTabs)
+        }
+        tabs.append(contentsOf: opened)
+        selectedTabID = opened.first?.id
+        persistSession()
+    }
+
     func clearHistory() {
         history.removeAll()
         persist(history, key: Keys.history)
@@ -184,8 +231,8 @@ final class BrowserStore: ObservableObject {
         tab.onNavigation = { [weak self] tab, url, title in
             self?.recordNavigation(tab: tab, url: url, title: title)
         }
-        tab.onOpenWindow = { [weak self] url in
-            self?.newTab(url: url)
+        tab.onOpenWindow = { [weak self, weak tab] url in
+            self?.newTab(isPrivate: tab?.isPrivate, url: url)
         }
         if let currentRuleList {
             configure(tab, ruleList: currentRuleList, preferences: preferences)
@@ -261,7 +308,7 @@ final class BrowserStore: ObservableObject {
             guard !tab.isPrivate else { return nil }
             return SavedTab(title: tab.title, url: tab.url)
         }
-        persist(saved, key: Keys.session)
+        persist(saved, key: sessionKey)
     }
 
     private func normalizedURL(_ url: URL) -> String {
@@ -301,6 +348,7 @@ final class BrowserStore: ObservableObject {
         static let preferences = "browser.preferences.v1"
         static let bookmarks = "browser.bookmarks.v1"
         static let history = "browser.history.v1"
+        static let tabGroups = "browser.tabGroups.v1"
         static let shieldExceptions = "browser.shieldExceptions.v1"
         static let session = "browser.session.v1"
     }

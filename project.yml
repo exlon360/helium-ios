@@ -22,6 +22,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         SKIP_INSTALL: YES
         DEFINES_MODULE: YES
+        MACH_O_TYPE: staticlib
   Helium:
     type: application
     platform: iOS
@@ -29,6 +30,7 @@ targets:
       - path: HeliumApp
     dependencies:
       - target: HeliumCore
+        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: computer.helium.community.browser
@@ -50,6 +52,7 @@ targets:
       - path: Core/Tests/HeliumCoreTests
     dependencies:
       - target: HeliumCore
+        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: computer.helium.community.browser.tests

@@ -7,41 +7,61 @@ struct SettingsView: View {
 
     @State private var selectedCategory: SettingsCategory = .appearance
     @State private var searchText = ""
+    @State private var isCategoryDrawerPresented = false
+    @State private var isSearchPresented = false
     @State private var showingClearConfirmation = false
     @State private var showingResetConfirmation = false
     @State private var isClearing = false
+    @FocusState private var isSearchFocused: Bool
 
-    @AppStorage("helium.appearance.theme") private var theme = "Dark"
-    @AppStorage("helium.appearance.browserLayout") private var browserLayout = "Vertical"
-    @AppStorage("helium.appearance.verticalTabsRight") private var verticalTabsRight = false
-    @AppStorage("helium.appearance.centerAddressBar") private var centerAddressBar = false
-    @AppStorage("helium.appearance.minimalAddressBar") private var minimalAddressBar = false
-    @AppStorage("helium.appearance.framelessMode") private var framelessMode = false
-    @AppStorage("helium.appearance.roundedWebContent") private var roundedWebContent = true
-    @AppStorage("helium.appearance.showHomeButton") private var showHomeButton = false
-    @AppStorage("helium.appearance.bookmarksBar") private var bookmarksBar = "Only show on New Tab page"
-    @AppStorage("helium.appearance.showBookmarkGroups") private var showBookmarkGroups = false
-    @AppStorage("helium.appearance.sidePanel") private var sidePanel = "Right"
-    @AppStorage("helium.appearance.showTabPreviews") private var showTabPreviews = true
+    // These keys are intentionally shared with the browser shell. Settings changes
+    // should alter the live chrome rather than remain cosmetic preferences.
+    @AppStorage("helium.theme") private var theme = "System"
+    @AppStorage("helium.browser.layout") private var browserLayout = "Classic"
+    @AppStorage("helium.browser.verticalTabsRight") private var verticalTabsRight = false
+    @AppStorage("helium.browser.centerAddressBar") private var centerAddressBar = false
+    @AppStorage("helium.browser.minimalAddressBar") private var minimalAddressBar = false
+    @AppStorage("helium.browser.framelessMode") private var framelessMode = false
+    @AppStorage("helium.browser.roundedContent") private var roundedWebContent = true
+    @AppStorage("helium.browser.showHomeButton") private var showHomeButton = false
+    @AppStorage("helium.browser.bookmarksBar") private var bookmarksBar = "Only show on New Tab page"
+    @AppStorage("helium.browser.tabGroupsInBookmarks") private var showBookmarkGroups = true
+    @AppStorage("helium.browser.sidePanels") private var sidePanel = "Right"
+    @AppStorage("helium.browser.tabPreviews") private var showTabPreviews = true
+    @AppStorage("helium.browser.tabMemoryUsage") private var showTabMemoryUsage = false
+    @AppStorage("helium.browser.fontSize") private var fontSize = "Medium (Recommended)"
+    @AppStorage("helium.browser.pageZoom") private var pageZoom = "100%"
+    @AppStorage("helium.browser.openTabsNextToActive") private var openTabsNextToActive = false
+    @AppStorage("helium.browser.ctrlTabMRU") private var ctrlTabMRU = false
+    @AppStorage("helium.browser.quickLinkCopying") private var quickLinkCopying = true
+    @AppStorage("helium.browser.commandSTogglesVerticalTabs") private var commandSTogglesVerticalTabs = true
+    @AppStorage("helium.browser.automaticallyPinTabGroups") private var automaticallyPinTabGroups = true
+    @AppStorage("helium.browser.splitViewDragAndDrop") private var splitViewDragAndDrop = true
     @AppStorage("helium.performance.memorySaver") private var memorySaver = true
     @AppStorage("helium.performance.preloadPages") private var preloadPages = false
-    @AppStorage("helium.startup.behavior") private var startupBehavior = "Continue where you left off"
+    @AppStorage("helium.startup.behavior") private var startupBehavior = "Open the New Tab page"
     @AppStorage("helium.accessibility.fullKeyboardAccess") private var fullKeyboardAccess = true
     @AppStorage("helium.system.backgroundActivity") private var backgroundActivity = true
 
     var body: some View {
         GeometryReader { proxy in
-            Group {
-                if horizontalSizeClass == .regular, proxy.size.width >= 700 {
-                    regularLayout
-                } else {
-                    compactLayout
+            ZStack(alignment: .leading) {
+                VStack(spacing: 0) {
+                    settingsToolbar
+                    settingsContent
+                }
+
+                if isCategoryDrawerPresented {
+                    drawerScrim
+                    categoryDrawer(width: drawerWidth(for: proxy.size.width))
+                        .transition(.move(edge: .leading).combined(with: .opacity))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(HeliumTheme.window)
+            .background(SettingsPalette.page)
         }
         .foregroundStyle(HeliumTheme.primaryText)
+        .animation(.easeOut(duration: 0.18), value: isCategoryDrawerPresented)
         .confirmationDialog(
             "Clear history, cookies, caches, and website storage?",
             isPresented: $showingClearConfirmation,
@@ -58,84 +78,94 @@ struct SettingsView: View {
         }
     }
 
-    private var regularLayout: some View {
-        HStack(spacing: 0) {
-            categoryRail
-                .frame(width: 270)
-
-            Rectangle()
-                .fill(HeliumTheme.subtleBorder)
-                .frame(width: 1)
-
-            VStack(spacing: 14) {
-                searchField
-                settingsContent
-            }
-            .frame(maxWidth: 570)
-            .padding(.horizontal, 34)
-            .padding(.top, 12)
-
-            Spacer(minLength: 18)
-        }
-    }
-
-    private var compactLayout: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Settings")
-                .font(.system(size: 24, weight: .semibold))
-                .padding(.horizontal, 18)
-                .padding(.top, 14)
-
-            searchField
-                .padding(.horizontal, 16)
-
-            Menu {
-                ForEach(SettingsCategory.allCases) { category in
-                    Button {
-                        selectedCategory = category
-                    } label: {
-                        Label(category.rawValue, systemImage: category.symbol)
-                    }
-                }
+    private var settingsToolbar: some View {
+        HStack(spacing: 4) {
+            Button {
+                isSearchFocused = false
+                isCategoryDrawerPresented.toggle()
             } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: selectedCategory.symbol)
-                        .frame(width: 20)
-                    Text(selectedCategory.rawValue)
-                        .font(.system(size: 14, weight: .medium))
-                    Spacer()
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(HeliumTheme.secondaryText)
-                }
-                .padding(.horizontal, 14)
-                .frame(height: 44)
-                .background(
-                    HeliumTheme.raised,
-                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                )
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 18, weight: .regular))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 16)
-            .accessibilityLabel("Settings category, \(selectedCategory.rawValue)")
+            .accessibilityLabel(isCategoryDrawerPresented ? "Close settings categories" : "Show settings categories")
 
-            settingsContent
+            Text("Settings")
+                .font(.system(size: 23, weight: .semibold))
+                .lineLimit(1)
+
+            Spacer(minLength: 10)
+
+            if isSearchPresented {
+                searchField
+                    .frame(maxWidth: horizontalSizeClass == .regular ? 264 : .infinity)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            } else {
+                Button {
+                    withAnimation(.easeOut(duration: 0.16)) {
+                        isSearchPresented = true
+                    }
+                    Task { @MainActor in isSearchFocused = true }
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 15, weight: .medium))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Search settings")
+            }
         }
+        .padding(.leading, 11)
+        .padding(.trailing, 33)
+        .frame(height: 54)
     }
 
-    private var categoryRail: some View {
+    private var drawerScrim: some View {
+        Color.black.opacity(0.28)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                isCategoryDrawerPresented = false
+            }
+            .transition(.opacity)
+            .accessibilityHidden(true)
+    }
+
+    private func categoryDrawer(width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Settings")
-                .font(.system(size: 24, weight: .semibold))
-                .padding(.leading, 18)
-                .padding(.top, 14)
-                .padding(.bottom, 14)
+            HStack(spacing: 10) {
+                Button {
+                    isCategoryDrawerPresented = false
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 15, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close settings categories")
+
+                Text("Settings")
+                    .font(.system(size: 20, weight: .semibold))
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 54)
+
+            if !searchText.isEmpty {
+                searchField
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+            }
 
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(spacing: 2) {
                     ForEach(filteredCategories) { category in
                         Button {
                             selectedCategory = category
+                            isCategoryDrawerPresented = false
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: category.symbol)
@@ -174,7 +204,15 @@ struct SettingsView: View {
                 .padding(.bottom, 16)
             }
         }
-        .background(HeliumTheme.window)
+        .frame(width: width)
+        .frame(maxHeight: .infinity)
+        .background(SettingsPalette.drawer)
+        .overlay(alignment: .trailing) {
+            Rectangle()
+                .fill(SettingsPalette.border)
+                .frame(width: 1)
+        }
+        .shadow(color: .black.opacity(0.36), radius: 18, x: 8)
     }
 
     private var searchField: some View {
@@ -187,6 +225,8 @@ struct SettingsView: View {
                 .font(.system(size: 13.5))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .focused($isSearchFocused)
+                .submitLabel(.search)
 
             if !searchText.isEmpty {
                 Button {
@@ -197,12 +237,27 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear settings search")
+            } else {
+                Button {
+                    isSearchFocused = false
+                    withAnimation(.easeOut(duration: 0.16)) {
+                        isSearchPresented = false
+                    }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(HeliumTheme.secondaryText)
+                        .frame(width: 24, height: 32)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close settings search")
             }
         }
-        .padding(.horizontal, 12)
-        .frame(height: 36)
+        .padding(.leading, 11)
+        .padding(.trailing, 4)
+        .frame(height: 34)
         .background(
-            HeliumTheme.field,
+            SettingsPalette.field,
             in: RoundedRectangle(cornerRadius: 7, style: .continuous)
         )
         .overlay {
@@ -214,10 +269,17 @@ struct SettingsView: View {
     private var settingsContent: some View {
         ScrollView(.vertical, showsIndicators: false) {
             categoryDetail
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 28)
+                .frame(maxWidth: 680, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, horizontalSizeClass == .regular ? 28 : 16)
+                .padding(.top, horizontalSizeClass == .regular ? 31 : 20)
+                .padding(.bottom, 36)
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func drawerWidth(for availableWidth: CGFloat) -> CGFloat {
+        min(300, max(260, availableWidth - 48))
     }
 
     @ViewBuilder
@@ -274,14 +336,37 @@ struct SettingsView: View {
 
     private var appearanceSection: some View {
         settingsSection(title: "Appearance") {
-            SettingsValueRow(title: "Theme", value: "", showsExternalLink: true)
+            Menu {
+                ForEach(["System", "Light", "Dark"], id: \.self) { option in
+                    Button {
+                        theme = option
+                    } label: {
+                        if theme == option {
+                            Label(option, systemImage: "checkmark")
+                        } else {
+                            Text(option)
+                        }
+                    }
+                }
+            } label: {
+                SettingsValueRow(title: "Theme", value: "", showsExternalLink: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Theme, \(theme)")
             SettingsDivider()
-            SettingsValueRow(title: "Customize your toolbar", value: "", showsExternalLink: true)
+            Menu {
+                Toggle("Show home button", isOn: $showHomeButton)
+                Toggle("Center the address bar", isOn: $centerAddressBar)
+                Toggle("Minimal address bar", isOn: $minimalAddressBar)
+            } label: {
+                SettingsValueRow(title: "Customize your toolbar", value: "", showsExternalLink: true)
+            }
+            .buttonStyle(.plain)
             SettingsDivider()
             SettingsPickerRow(
                 title: "Browser layout",
                 selection: $browserLayout,
-                options: ["Vertical", "Horizontal"]
+                options: ["Classic", "Dynamic", "Compact", "Vertical"]
             )
             SettingsToggleRow(title: "Show vertical tabs on right side", isOn: $verticalTabsRight, inset: true)
             SettingsToggleRow(title: "Center the address bar", isOn: $centerAddressBar, inset: true)
@@ -294,7 +379,11 @@ struct SettingsView: View {
             SettingsDivider()
             SettingsToggleRow(title: "Show a rounded frame around web contents", isOn: $roundedWebContent)
             SettingsDivider()
-            SettingsToggleRow(title: "Show home button", subtitle: "Disabled", isOn: $showHomeButton)
+            SettingsToggleRow(
+                title: "Show home button",
+                subtitle: showHomeButton ? "Enabled" : "Disabled",
+                isOn: $showHomeButton
+            )
             SettingsDivider()
             SettingsPickerRow(
                 title: "Bookmarks bar",
@@ -312,6 +401,25 @@ struct SettingsView: View {
             SettingsDivider()
             SettingsValueRow(title: "Tab hover preview card", value: "")
             SettingsToggleRow(title: "Show tab preview images", isOn: $showTabPreviews, inset: true)
+            SettingsToggleRow(title: "Show tab memory usage", isOn: $showTabMemoryUsage, inset: true)
+            SettingsDivider()
+            SettingsPickerRow(
+                title: "Font size",
+                selection: $fontSize,
+                options: ["Very small", "Small", "Medium (Recommended)", "Large", "Very large"]
+            )
+            SettingsPickerRow(
+                title: "Page zoom",
+                selection: $pageZoom,
+                options: ["75%", "80%", "90%", "100%", "110%", "125%", "150%"]
+            )
+            SettingsDivider()
+            SettingsToggleRow(title: "Open new tabs next to the active tab", isOn: $openTabsNextToActive)
+            SettingsToggleRow(title: "Cycle tabs in recently used order with Ctrl+Tab", isOn: $ctrlTabMRU)
+            SettingsToggleRow(title: "Quick page link copying", isOn: $quickLinkCopying)
+            SettingsToggleRow(title: "Use Command+S to toggle vertical tabs", isOn: $commandSTogglesVerticalTabs)
+            SettingsToggleRow(title: "Automatically pin new tab groups", isOn: $automaticallyPinTabGroups)
+            SettingsToggleRow(title: "Drag and drop tabs into split view", isOn: $splitViewDragAndDrop)
         }
     }
 
@@ -430,7 +538,7 @@ struct SettingsView: View {
                 .disabled(isClearing)
             }
             .background(
-                HeliumTheme.raised,
+                SettingsPalette.card,
                 in: RoundedRectangle(cornerRadius: 7, style: .continuous)
             )
         }
@@ -489,12 +597,12 @@ struct SettingsView: View {
 
             VStack(spacing: 0, content: content)
                 .background(
-                    HeliumTheme.raised,
-                    in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    SettingsPalette.card,
+                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                 )
                 .overlay {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .stroke(HeliumTheme.subtleBorder, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(SettingsPalette.border, lineWidth: 1)
                 }
         }
     }
@@ -517,8 +625,8 @@ struct SettingsView: View {
     }
 
     private func restoreAppearanceDefaults() {
-        theme = "Dark"
-        browserLayout = "Vertical"
+        theme = "System"
+        browserLayout = "Classic"
         verticalTabsRight = false
         centerAddressBar = false
         minimalAddressBar = false
@@ -526,9 +634,18 @@ struct SettingsView: View {
         roundedWebContent = true
         showHomeButton = false
         bookmarksBar = "Only show on New Tab page"
-        showBookmarkGroups = false
+        showBookmarkGroups = true
         sidePanel = "Right"
         showTabPreviews = true
+        showTabMemoryUsage = false
+        fontSize = "Medium (Recommended)"
+        pageZoom = "100%"
+        openTabsNextToActive = false
+        ctrlTabMRU = false
+        quickLinkCopying = true
+        commandSTogglesVerticalTabs = true
+        automaticallyPinTabGroups = true
+        splitViewDragAndDrop = true
     }
 
     private func preferenceBinding<Value>(
@@ -560,7 +677,7 @@ struct SettingsView: View {
 
 private enum SettingsCategory: String, CaseIterable, Identifiable {
     case profiles = "Profiles"
-    case appearance = "Appearance and behavior"
+    case appearance = "Appearance"
     case privacy = "Privacy and security"
     case performance = "Performance"
     case searchEngine = "Search engine"
@@ -599,7 +716,7 @@ private enum SettingsCategory: String, CaseIterable, Identifiable {
 private struct SettingsDivider: View {
     var body: some View {
         Rectangle()
-            .fill(HeliumTheme.border)
+            .fill(SettingsPalette.border)
             .frame(height: 1)
     }
 }
@@ -628,7 +745,7 @@ private struct SettingsValueRow: View {
             }
         }
         .padding(.horizontal, 16)
-        .frame(minHeight: 48)
+        .frame(minHeight: 49)
         .contentShape(Rectangle())
     }
 }
@@ -640,26 +757,53 @@ private struct SettingsToggleRow: View {
     var inset = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.system(size: 13.5))
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(HeliumTheme.secondaryText)
-                        .lineLimit(2)
-                }
+        Button {
+            withAnimation(.easeOut(duration: 0.12)) {
+                isOn.toggle()
             }
-            Spacer(minLength: 12)
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
-                .controlSize(.mini)
-                .tint(HeliumTheme.accent)
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.system(size: 13.5))
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(HeliumTheme.secondaryText)
+                            .lineLimit(2)
+                    }
+                }
+                Spacer(minLength: 12)
+                SettingsSwitch(isOn: isOn)
+            }
+            .padding(.leading, inset ? 80 : 16)
+            .padding(.trailing, inset ? 40 : 20)
+            .frame(minHeight: subtitle == nil ? 48 : 58)
+            .contentShape(Rectangle())
         }
-        .padding(.leading, inset ? 64 : 16)
-        .padding(.trailing, 16)
-        .frame(minHeight: subtitle == nil ? 42 : 54)
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+private struct SettingsSwitch: View {
+    let isOn: Bool
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            Capsule(style: .continuous)
+                .fill(isOn ? SettingsPalette.switchOn : SettingsPalette.switchOff)
+                .frame(width: 28, height: 16)
+
+            Circle()
+                .fill(isOn ? Color.white : Color(red: 0.70, green: 0.70, blue: 0.73))
+                .frame(width: 12, height: 12)
+                .offset(x: isOn ? 14 : 2)
+        }
+        .frame(width: 28, height: 16)
+        .accessibilityHidden(true)
     }
 }
 
@@ -685,22 +829,49 @@ private struct SettingsPickerRow<Value: Hashable>: View {
         HStack(spacing: 14) {
             Text(title)
                 .font(.system(size: 13.5))
+                .lineLimit(2)
             Spacer(minLength: 12)
-            Picker(title, selection: $selection) {
+            Menu {
                 ForEach(options, id: \.self) { option in
-                    Text(titleForOption(option))
+                    Button {
+                        selection = option
+                    } label: {
+                        if selection == option {
+                            Label(titleForOption(option), systemImage: "checkmark")
+                        } else {
+                            Text(titleForOption(option))
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 10) {
+                    Text(titleForOption(selection))
+                        .font(.system(size: 12.5))
                         .lineLimit(1)
-                        .tag(option)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(HeliumTheme.secondaryText)
+                }
+                .padding(.horizontal, 10)
+                .frame(minWidth: 140, idealWidth: 200, maxWidth: 200, minHeight: 34)
+                .background(
+                    SettingsPalette.field,
+                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(Color(red: 0.40, green: 0.41, blue: 0.44), lineWidth: 1)
                 }
             }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .tint(HeliumTheme.primaryText)
-            .fixedSize(horizontal: true, vertical: false)
+            .buttonStyle(.plain)
+            .frame(minHeight: 44)
             .layoutPriority(1)
+            .accessibilityLabel(title)
+            .accessibilityValue(titleForOption(selection))
         }
         .padding(.horizontal, 16)
-        .frame(minHeight: 48)
+        .frame(minHeight: 50)
     }
 }
 
@@ -713,4 +884,14 @@ private extension SettingsPickerRow where Value == String {
             titleForOption: { $0 }
         )
     }
+}
+
+private enum SettingsPalette {
+    static let page = HeliumTheme.window
+    static let drawer = HeliumTheme.sidebar
+    static let card = HeliumTheme.raised
+    static let field = HeliumTheme.field
+    static let border = HeliumTheme.border
+    static let switchOn = Color(red: 0.48, green: 0.57, blue: 0.98)
+    static let switchOff = Color(red: 0.36, green: 0.37, blue: 0.40)
 }

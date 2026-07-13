@@ -1,6 +1,6 @@
 # Helium for iPhone and iPad
 
-An **unofficial community port** of the Helium browser experience, rebuilt in SwiftUI for iOS and iPadOS. Its dark vertical-tab shell, compact omnibox, new-tab page, settings, and blocker panel are matched directly against the desktop Helium app while using Apple's supported WebKit engine.
+An **unofficial community port** of the Helium browser experience, rebuilt in SwiftUI for iOS and iPadOS. Its onboarding, browser chrome, layout choices, new-tab page, settings, menus, and blocker panel are matched directly against the desktop Helium app while using Apple's supported WebKit engine.
 
 > This project is not created, reviewed, or endorsed by imput LLC or the official Helium project. “Helium” and the upstream mark identify the intended compatibility port. Get written brand permission or rename the app before an App Store release.
 
@@ -14,14 +14,16 @@ An **unofficial community port** of the Helium browser experience, rebuilt in Sw
 
 ## What works
 
-- Adaptive Helium vertical tabs: expanded desktop-style rail on wide iPads, collapsed rail and slide-out drawer on iPhone and compact iPad windows
-- Dark Chromium-density toolbar, rounded web-content frame, empty Helium new-tab state, and embedded `helium://settings` surface
+- Desktop-matched Helium setup flow with Instrument Sans and the stock fresh-profile preset: System theme, Classic layout, DuckDuckGo, New Tab startup, tab groups enabled, rounded web content, home off, and bookmarks on New Tab only
+- Classic, Dynamic, Compact, and adaptive Vertical layouts; Vertical uses the desktop-style rail on wide iPads and a slide-out drawer on iPhone and compact windows
+- System-adaptive Chromium-density toolbar, rounded web-content frame, empty Helium new-tab state, and embedded `helium://settings` surface
 - Multiple persistent tabs and non-persistent private tabs
+- Independent restorable iPad windows, private iPad windows, and safe iPhone tab fallbacks
 - iPad two-page split view
 - Address/search field with HTTPS-first navigation and common local `!bangs`
 - WebKit content-rule blocker for ads, trackers, cookie banners, and tracking cookies
 - Per-site Shields override, standard/aggressive modes, script blocking, and fingerprint hardening
-- Bookmarks, local history, search-engine choice, share sheet, and find/reload/back/forward basics
+- Bookmarks bar, saved tab groups, local history, six search-engine choices, share sheet, and find/reload/back/forward basics
 - No analytics, accounts, first-party ads, or Google service dependency
 - Privacy manifest, core tests, and a ready-to-enable GitHub Actions simulator-build template
 
@@ -57,7 +59,7 @@ Run the platform-independent tests with:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift test
 ```
 
-The checked-in `HeliumUITests` target verifies the vertical-tab shell, settings route, and Shields panel on an iPad simulator.
+The checked-in `HeliumUITests` target verifies the vertical-tab shell, settings route, and Shields panel on iPhone and iPad simulators.
 
 `Config/ios-ci.yml.example` can be copied to `.github/workflows/ios.yml` to enable the included CI checks. GitHub credentials need `workflow` scope for that path.
 
