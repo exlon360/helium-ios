@@ -14,21 +14,21 @@ struct AddressResolutionTests {
         #expect(result?.kind == .direct)
     }
 
-    @Test func schemelessDomainGetsHTTPS() {
+    @Test func schemelessDomainEntersTheHTTPSUpgradePipeline() {
         #expect(
             BrowserAddressResolver().resolve("example.com/articles/1")?.absoluteString
-                == "https://example.com/articles/1"
+                == "http://example.com/articles/1"
         )
     }
 
     @Test func localhostAndIPAddressesAreNavigable() {
         #expect(
             BrowserAddressResolver().resolve("localhost:8080/health")?.absoluteString
-                == "https://localhost:8080/health"
+                == "http://localhost:8080/health"
         )
         #expect(
             BrowserAddressResolver().resolve("192.168.1.8:3000")?.absoluteString
-                == "https://192.168.1.8:3000"
+                == "http://192.168.1.8:3000"
         )
     }
 

@@ -1,7 +1,16 @@
 import SwiftUI
 import WebKit
 
-struct BrowserWebView: UIViewRepresentable {
+struct BrowserWebView: View {
+    @ObservedObject var tab: BrowserTab
+
+    var body: some View {
+        BrowserWebViewRepresentable(tab: tab)
+            .id(tab.id)
+    }
+}
+
+private struct BrowserWebViewRepresentable: UIViewRepresentable {
     @ObservedObject var tab: BrowserTab
 
     func makeUIView(context: Context) -> WKWebView {

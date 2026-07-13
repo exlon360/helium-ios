@@ -1,54 +1,53 @@
 # Design QA
 
-Final result: passed.
-
 ## Source and implementation evidence
 
-- Desktop Helium 0.14.5.1 fresh New Tab: `design-audit/reference/01-default-new-tab.png` (1024 × 659, macOS, dark state).
-- Desktop expanded vertical tabs: `design-audit/reference/02-expanded-tabs.png` (1024 × 659, macOS, dark state).
-- Desktop Appearance settings: `design-audit/reference/03-settings-appearance-reference.png` (1024 × 659, macOS, dark state).
-- iPad onboarding: `design-audit/implementation-pass1/01-ipad-onboarding-rotated.png` (2752 × 2064, iPad Pro 13-inch landscape).
-- iPad expanded vertical tabs: `design-audit/implementation-pass3/ipad-vertical-expanded.png` (2752 × 2064, iPad Pro 13-inch landscape).
-- iPad Appearance settings: `design-audit/implementation-pass3/ipad-settings-reference-state.png` (2752 × 2064, iPad Pro 13-inch landscape).
-- Final iPhone expanded vertical tabs: `design-audit/implementation-final-iphone/iphone-vertical-expanded.png` (2622 × 1206, iPhone 17 Pro landscape).
-- Final iPhone settings: `design-audit/implementation-final-iphone/iphone-settings-reference.png`.
-- Final iPhone Shields: `design-audit/implementation-final-iphone/iphone-shields.png`.
-- Same-scale combined comparison, expanded tabs: `design-audit/comparisons/vertical-expanded-side-by-side-pass3.png`.
-- Same-scale combined comparison, settings: `design-audit/comparisons/settings-side-by-side-pass3.png`.
+- Live desktop source: Helium 0.14.5.1 in `/Applications/Helium.app`, dark appearance, 1024 × 768 capture window.
+- Desktop New Tab: `design-audit/live-20260712/00-desktop-new-tab.png`.
+- Desktop Appearance settings: `design-audit/live-20260712/02-desktop-settings-appearance.png`.
+- Desktop Privacy and security: `design-audit/live-20260712/03-desktop-settings-privacy.png`.
+- Desktop Helium Services: `design-audit/live-20260712/04-desktop-settings-services.png`.
+- Desktop Performance and Accessibility: `design-audit/live-20260712/05-desktop-settings-performance.png` and `06-desktop-settings-accessibility.png`.
+- Final iPad expanded vertical tabs: `design-audit/implementation-final-20260712/ipad/ipad-vertical-expanded.png` (iPad Pro 13-inch landscape, 2752 × 2064).
+- Final iPad Shields: `design-audit/implementation-final-20260712/ipad/ipad-shields.png`.
+- Final iPad Appearance settings after the last comparison fix: `design-audit/implementation-final-20260712/ipad-settings-pass9/ipad-settings-reference.png`.
+- Final iPhone expanded vertical tabs, Settings, and Shields: `design-audit/implementation-final-20260712/iphone/iphone-vertical-expanded.png`, `iphone-settings-reference.png`, and `iphone-shields.png` (iPhone 17 Pro landscape, 2622 × 1206).
 
-The combined comparisons place the 1024 × 659 desktop reference beside the top-left 1024 × 659 point-equivalent region of the iPad capture. This keeps the chrome, rail, type, and settings density comparable without scaling either side. The full iPad screenshots remain the source of truth for responsive centering below the chrome.
+Reference and implementation images were opened together in the same visual comparison input for the expanded rail, Appearance settings, and Shields states. The source and implementation use different physical viewports, so judgment focused on hierarchy, chrome geometry, spacing rhythm, option order, control state, typography, color, borders, and platform-appropriate responsive behavior rather than forced pixel scaling.
 
 ## Final findings
 
 No actionable P0, P1, or P2 visual differences remain in the compared states.
 
-- Chrome geometry matches the desktop reference: 200-point expanded rail, 42-point collapsed rail, 34-point toolbar, address field beginning at the rail boundary, compact controls, rounded web content, and hidden status-bar gap.
-- The expanded rail matches the source hierarchy and density: layout pill, collapse, back, forward, reload, Settings, selected New Tab, and add-tab row.
-- The New Tab page uses the same sparse centered shortcut treatment, dark grayscale canvas, purple edit control, and muted red New Tab omnibox focus outline.
-- Settings uses the desktop in-page surface, hidden category drawer, compact search affordance, centered dense card, exact control order, and the matching vertical-layout state.
-- Onboarding follows the official Helium sequence and visual language with the bundled Instrument Sans variable font.
-- The Helium menu, Settings route, search field, vertical-tab expansion, shortcut control, and Shields panel are interactive rather than screenshot-only approximations.
+- The iPad shell preserves Helium's compact desktop density: collapsed and expanded vertical rails, matching control order, toolbar/address alignment, tab rows, selected states, rounded content frame, and muted dark palette.
+- Classic, Compact, Dynamic, and Vertical layouts are all real runtime layouts. Vertical can be placed on either side; frameless, centered/minimal address, native-material, rounded-frame, home, bookmarks-bar, and tab-preview options affect the shell.
+- Regular-width Settings now mirrors the desktop structure with a persistent category rail, always-visible top search field, full `Appearance and behavior` label, matching category order, and desktop-matched option group order. Compact widths use the responsive category/search presentation needed on iPhone.
+- Shields matches the source panel hierarchy while exposing functional global and per-site protection states, standard/aggressive controls, script blocking, fingerprint protection, and live blocked-resource status.
+- Private tabs carry visible indicators, never fetch remote favicon imagery, and retain the same shell hierarchy.
+- Onboarding follows Helium's setup sequence and factory defaults using the bundled Instrument Sans variable font.
+- The Helium menu, settings search, tab search, layout controls, split panes, downloads, library actions, and Shields controls are interactive rather than screenshot-only approximations.
 
-Accepted platform differences are limited to iOS-native windowing and touch behavior, iPhone responsive compression, and WKWebView replacing desktop Chromium/Blink. The Apple-approved default-browser entitlement and desktop Helium service endpoints are intentionally absent from the sideload build, so the unavailable setup step is skipped and service consent remains local. The larger iPad height naturally places vertically centered New Tab content lower than the shorter desktop window; the point-scale chrome comparison still matches. SF Symbols are used for platform controls where the desktop icon package is unavailable.
+Accepted platform differences are limited to iOS/iPadOS windowing, touch targets, compact-width compression, SF Symbols for system controls, and WKWebView replacing desktop Chromium/Blink. Alternative browser engines require Apple entitlements and a separately maintained engine host, so the sideload build does not expose a fake Blink setting. The Apple-approved default-browser entitlement and desktop-only service integrations are also absent from this unsigned build.
 
-## Comparison history
+## Comparison and correction history
 
-- Pass 1, P0: the prior port did not reproduce Helium's setup flow or stock defaults. Added the official setup sequence and reset behavior for Classic layout, System theme, DuckDuckGo, New Tab startup, tab groups enabled, rounded web contents enabled, home disabled, and bookmarks on New Tab only.
-- Pass 1, P1: vertical tabs opened expanded, Settings used an always-visible sidebar, the status bar shifted the chrome, and menu content was approximate. Changed the rail to start collapsed, hid the Settings drawer, removed the status gap, and matched menu order and density.
-- Pass 2, P1: lower Helium menu rows were visible but not hittable because the chrome host did not span the workspace. Extended the hit-test host across the browser and confirmed the complete route to Settings.
-- Pass 2, P2: expanded toolbar controls and the omnibox began at the wrong x-position. Rebuilt the rail toolbar within the 200-point column and aligned the address field to its edge.
-- Pass 3, P2: the New Tab omnibox lacked the source's muted focus outline in the captured state. Added the outline and confirmed it in the final iPhone capture.
-- Pass 3: the combined expanded-tabs and settings comparisons contained no remaining actionable P0/P1/P2 mismatch.
-- Final behavior audit, P1: `Use defaults` could reveal a session restored before onboarding completed. It now resets the active scene to one fresh New Tab after applying the stock startup preset.
-- Final behavior audit, P1: initial multiwindow support shared live state and then a persisted session key. Windows now carry stable scene values, own independent stores, and restore through per-scene session keys.
-- Final behavior audit, P2: New Window/Incognito and tab-group bookmark settings lacked complete platform behavior. iPad now opens independent normal/private windows, iPhone falls back safely to normal/private tabs, and saved tab groups are surfaced by the bookmarks-bar preference.
-- Final behavior audit, P1: follow-on tabs and pop-ups inside a private window could fall back to persistent storage. Private-window mode now propagates to every new, replacement, split, grouped, and pop-up tab.
-- Final behavior audit, P2: the Tab Groups disclosure initially saved immediately instead of opening management. It now opens a dedicated menu with an explicit save action and existing groups.
+- P0: the earlier port did not reproduce Helium's setup flow or fresh-profile defaults. Added the official setup sequence and reset behavior for System theme, Classic layout, DuckDuckGo, New Tab startup, tab groups enabled, rounded contents enabled, home disabled, and bookmarks on New Tab only.
+- P1: vertical tabs opened expanded, the status bar shifted the chrome, Settings navigation diverged, and menu content was approximate. Matched the rail states, removed the gap, rebuilt the Settings categories, and corrected menu hierarchy/density.
+- P1: lower menu rows were visible but not hittable. Extended the chrome hit-test host across the workspace and verified complete navigation.
+- P2: rail controls and the omnibox began at the wrong horizontal position. Rebuilt their shared geometry and aligned the address field to the rail boundary.
+- P2: the New Tab omnibox lacked the source's muted focus outline. Added it and recaptured the state.
+- P1: the iPad Settings implementation initially used a compact drawer while the desktop source has a persistent rail and top search field. Added the regular-width desktop structure while preserving the iPhone response.
+- P2: the first post-fix Settings capture duplicated search and vertically offset the content. Removed sidebar search, fixed the 48-point search header, and aligned the content start.
+- P2: `Appearance and behavior` was still truncated in the next iPad capture. Tightened category typography and rail spacing; the pass-9 side-by-side confirms the full label and no remaining actionable mismatch.
+- Behavior audit: fixed fresh-session reset, independent per-scene restoration, private-window propagation, active split-pane targeting, real download storage, live tab search, Home/zoom preferences, and per-site privacy state.
 
 ## Functional and build checks
 
-- `swift test`: 29 HeliumCore tests passed across three suites.
-- iPad visual UI suite: expanded tabs and Settings tests passed after the pass-3 fixes.
-- iPhone final UI suite: all three tests passed with zero failures (`testVerticalTabsAndNewTabShell`, `testSettingsSurface`, and `testShieldsPanel`).
-- The fresh profile setup, six search-engine choices, Settings persistence keys, startup behavior, quick shortcuts, bookmarks and saved tab groups, per-scene window restoration, and Shields interactions are wired to runtime state.
-- Browser-console checks are not applicable to the native SwiftUI/WKWebView shell; the Xcode build and XCTest runs completed without application errors.
+- `swift test`: 31 HeliumCore tests passed across three suites, including generation and WebKit compilation of the 8,000-domain blocker snapshot.
+- iPad final UI suite (`helium-final-ipad-pass13.xcresult`): vertical shell, searchable Settings, and Shields passed 3/3 with zero failures; the pass-9 Settings recapture passed after the final label fix.
+- iPhone final UI suite (`helium-final-iphone-pass13.xcresult`): vertical shell, searchable Settings, and Shields passed 3/3 with zero failures.
+- A final read-only runtime audit found no actionable P1/P2 issues after HTTPS downgrade hardening, exact pending-request replay, shared multiwindow state, split-tab normalization, scene-correct downloads, and security-scope lifetime fixes.
+- The fresh profile, Settings persistence, six search engines, startup behavior, bookmarks and groups, per-scene restoration, split-pane focus, downloads, and Shields interactions are wired to runtime state.
+- Browser-console checks are not applicable to the native SwiftUI/WKWebView shell; SwiftPM tests, simulator builds, and XCUITest runs are the executable checks.
+
+final result: passed

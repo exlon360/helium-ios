@@ -16,12 +16,17 @@ struct HeliumSceneState: Codable, Hashable {
 
 @main
 struct HeliumApp: App {
+    @StateObject private var sharedData = BrowserSharedData()
+
     var body: some Scene {
         WindowGroup(
             id: HeliumSceneID.browserWindow,
             for: HeliumSceneState.self
         ) { sceneState in
-            HeliumWindowRoot(sceneState: sceneState.wrappedValue)
+            HeliumWindowRoot(
+                sceneState: sceneState.wrappedValue,
+                sharedData: sharedData
+            )
         } defaultValue: {
             HeliumSceneState()
         }
@@ -35,9 +40,10 @@ private struct HeliumWindowRoot: View {
     @AppStorage(HeliumOnboardingKeys.completed) private var completedOnboarding = false
     @AppStorage("helium.theme") private var theme = "System"
 
-    init(sceneState: HeliumSceneState) {
+    init(sceneState: HeliumSceneState, sharedData: BrowserSharedData) {
         _browser = StateObject(
             wrappedValue: BrowserStore(
+                sharedData: sharedData,
                 sessionID: sceneState.sessionID,
                 startsPrivate: sceneState.startsPrivate
             )

@@ -17,12 +17,13 @@ An **unofficial community port** of the Helium browser experience, rebuilt in Sw
 - Desktop-matched Helium setup flow with Instrument Sans and the stock fresh-profile preset: System theme, Classic layout, DuckDuckGo, New Tab startup, tab groups enabled, rounded web content, home off, and bookmarks on New Tab only
 - Classic, Dynamic, Compact, and adaptive Vertical layouts; Vertical uses the desktop-style rail on wide iPads and a slide-out drawer on iPhone and compact windows
 - System-adaptive Chromium-density toolbar, rounded web-content frame, empty Helium new-tab state, and embedded `helium://settings` surface
-- Multiple persistent tabs and non-persistent private tabs
+- Multiple persistent tabs and visibly marked non-persistent private tabs
 - Independent restorable iPad windows, private iPad windows, and safe iPhone tab fallbacks
-- iPad two-page split view
-- Address/search field with HTTPS-first navigation and common local `!bangs`
-- WebKit content-rule blocker for ads, trackers, cookie banners, and tracking cookies
+- iPad two-page split view with independent active-pane focus for the toolbar, address field, Shields, and menu
+- Address/search field with HTTPS-first navigation, common local `!bangs`, live tab search, Home/search-engine routing, and global page zoom
+- WebKit content-rule blocker backed by an on-device snapshot of 8,000 ad/tracker host filters derived from uAssets, EasyList, and EasyPrivacy
 - Per-site Shields override, standard/aggressive modes, script blocking, and fingerprint hardening
+- Real `WKDownload` handling with collision-safe filenames, Quick Look, share/delete actions, Files app visibility, and download-completion preferences
 - Bookmarks bar, saved tab groups, local history, six search-engine choices, share sheet, and find/reload/back/forward basics
 - No analytics, accounts, first-party ads, or Google service dependency
 - Privacy manifest, core tests, and a ready-to-enable GitHub Actions simulator-build template
@@ -69,9 +70,9 @@ Apple separately approves the `com.apple.developer.web-browser` entitlement. Aft
 
 ## Privacy model
 
-Block rules are compiled on-device by `WKContentRuleListStore`. Private tabs use `WKWebsiteDataStore.nonPersistent()`. Settings and the small built-in filter set live on-device. Browsing history is never written for private tabs.
+Block rules are compiled on-device by `WKContentRuleListStore`. The bundled snapshot contains 4,000 ad hosts and 4,000 tracker hosts sourced from the uBlock Origin uAssets project and EasyList/EasyPrivacy, with extra third-party path heuristics in Aggressive mode. Private tabs use `WKWebsiteDataStore.nonPersistent()`, do not write history or download metadata, and do not load remote favicons. Settings and filter data live on-device.
 
-This is a useful privacy baseline, not a claim of feature parity with Brave's native engine-level Shields or the official desktop Helium/uBlock fork. A production blocker should add signed, regularly updated public filter lists and regression tests.
+This is a strong WebKit-native blocker, but it is not a claim of feature parity with Brave's engine-level Shields or the official desktop Helium/uBlock fork. WebKit content rules cannot reproduce every uBlock scriptlet, procedural cosmetic filter, or Chromium network hook, so no fixed ad-block test score is guaranteed. A production release should add signed filter-list updates and ongoing regression tests.
 
 ## License and upstream
 

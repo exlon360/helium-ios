@@ -249,8 +249,11 @@ public struct BrowserAddressResolver: Sendable {
 
         // An @ in schemeless input is much more likely an email/search than a URL
         // containing credentials.
+        // Start schemeless hosts at HTTP. BrowserTab upgrades them to HTTPS
+        // according to the selected Shields policy and can then perform the
+        // standard-mode HTTP fallback if the host does not support TLS.
         guard !input.contains("@"),
-              let components = URLComponents(string: "https://\(input)"),
+              let components = URLComponents(string: "http://\(input)"),
               let host = components.host,
               looksLikeHost(host) else {
             return nil

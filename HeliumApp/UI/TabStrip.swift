@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct TabStrip: View {
     @EnvironmentObject private var browser: BrowserStore
@@ -8,6 +9,9 @@ struct TabStrip: View {
     var isRightAligned = false
 
     @AppStorage("helium.verticalTabs.width") private var savedExpandedWidth = 200.0
+    @State private var isSearchingTabs = false
+    @State private var searchQuery = ""
+    @State private var resizeStartWidth: CGFloat?
 
     private let collapsedWidth: CGFloat = 42
 
@@ -20,12 +24,22 @@ struct TabStrip: View {
     var body: some View {
         VStack(spacing: 0) {
             toggleRow
-            settingsRow
+
+            if isExpanded, isSearchingTabs {
+                tabSearchRow
+            }
 
             ScrollViewReader { reader in
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: 0) {
-                        ForEach(browser.tabs) { tab in
+                        if isShowingSettings {
+                            VerticalSettingsTabRow(
+                                isExpanded: isExpanded,
+                                close: { isShowingSettings = false }
+                            )
+                        }
+
+                        ForEach(filteredTabs) { tab in
                             VerticalTabRow(
                                 tab: tab,
                                 isExpanded: isExpanded,
@@ -54,9 +68,19 @@ struct TabStrip: View {
         .frame(width: width)
         .background(HeliumTheme.sidebar)
         .overlay(alignment: isRightAligned ? .leading : .trailing) {
-            Rectangle()
-                .fill(HeliumTheme.subtleBorder)
-                .frame(width: 0.5)
+            ZStack {
+                Rectangle()
+                    .fill(HeliumTheme.subtleBorder)
+                    .frame(width: 0.5)
+
+                if isExpanded, !isPhoneOverlay {
+                    Color.clear
+                        .frame(width: 10)
+                        .contentShape(Rectangle())
+                        .gesture(resizeGesture)
+                        .accessibilityLabel("Resize vertical tabs")
+                }
+            }
         }
         .animation(.easeInOut(duration: 0.2), value: isExpanded)
         .accessibilityElement(children: .contain)
@@ -71,7 +95,7 @@ struct TabStrip: View {
                     isExpanded.toggle()
                 }
             } label: {
-                Image(systemName: "rectangle.leftthird.inset.filled")
+                Image(systemName: isRightAligned ? "rectangle.rightthird.inset.filled" : "rectangle.leftthird.inset.filled")
                     .font(.system(size: 13, weight: .semibold))
                     .symbolRenderingMode(.monochrome)
                     .foregroundStyle(.white)
@@ -89,7 +113,12 @@ struct TabStrip: View {
             .accessibilityLabel(isExpanded ? "Collapse vertical tabs" : "Expand vertical tabs")
 
             if isExpanded, !isRightAligned {
-                railToolbarButton("line.3.horizontal.decrease", label: "Search tabs") { }
+                railToolbarButton("line.3.horizontal.decrease", label: "Search tabs") {
+                    withAnimation(.easeInOut(duration: 0.16)) {
+                        isSearchingTabs.toggle()
+                        if !isSearchingTabs { searchQuery = "" }
+                    }
+                }
                 railToolbarButton("chevron.left", label: "Back", isDisabled: !(browser.selectedTab?.canGoBack ?? false)) {
                     browser.selectedTab?.goBack()
                 }
@@ -131,48 +160,52 @@ struct TabStrip: View {
         .accessibilityLabel(label)
     }
 
-    private var settingsRow: some View {
-        Button {
-            isShowingSettings = true
-        } label: {
-            if isExpanded {
-                HStack(spacing: 8) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 12, weight: .medium))
-                        .frame(width: 18, height: 18)
-                    Text("Settings")
-                        .font(.system(size: 12.5))
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if isShowingSettings {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9.5, weight: .semibold))
-                            .frame(width: 20, height: 24)
-                    }
-                }
-                .padding(.leading, 7)
-                .padding(.trailing, 3)
-                .frame(height: 30)
-                .background(
-                    isShowingSettings ? HeliumTheme.selected : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 5, style: .continuous)
-                )
-            } else {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 12, weight: .medium))
-                    .frame(width: 30, height: 30)
-                    .background(
-                        isShowingSettings ? HeliumTheme.selected : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    )
+    private var tabSearchRow: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundStyle(HeliumTheme.secondaryText)
+            TextField("Search tabs", text: $searchQuery)
+                .font(.system(size: 12))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            Button {
+                searchQuery = ""
+                isSearchingTabs = false
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .semibold))
+                    .frame(width: 18, height: 18)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close tab search")
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(isShowingSettings ? HeliumTheme.primaryText : HeliumTheme.secondaryText)
+        .padding(.horizontal, 8)
+        .frame(height: 28)
+        .background(HeliumTheme.field, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 6).stroke(HeliumTheme.border, lineWidth: 0.75) }
         .padding(.horizontal, 6)
-        .frame(height: 32)
-        .accessibilityLabel("Settings")
-        .accessibilityAddTraits(isShowingSettings ? .isSelected : [])
+        .padding(.bottom, 3)
+    }
+
+    private var filteredTabs: [BrowserTab] {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return browser.tabs }
+        return browser.tabs.filter { tab in
+            tab.title.localizedCaseInsensitiveContains(query) ||
+                (tab.url?.absoluteString.localizedCaseInsensitiveContains(query) ?? false)
+        }
+    }
+
+    private var resizeGesture: some Gesture {
+        DragGesture(minimumDistance: 1)
+            .onChanged { value in
+                if resizeStartWidth == nil { resizeStartWidth = width }
+                let direction: CGFloat = isRightAligned ? -1 : 1
+                let proposed = (resizeStartWidth ?? width) + value.translation.width * direction
+                savedExpandedWidth = Double(min(max(proposed, 160), 340))
+            }
+            .onEnded { _ in resizeStartWidth = nil }
     }
 
     private var newTabRow: some View {
@@ -191,7 +224,7 @@ struct TabStrip: View {
                 }
                 .foregroundStyle(HeliumTheme.tertiaryText)
                 .padding(.horizontal, 7)
-                .frame(height: 32)
+                .frame(height: 30)
                 .contentShape(Rectangle())
             } else {
                 Image(systemName: "plus")
@@ -206,27 +239,24 @@ struct TabStrip: View {
     }
 }
 
+enum HorizontalTabStripStyle {
+    case classic
+    case dynamic
+}
+
 struct HorizontalTabStrip: View {
     @EnvironmentObject private var browser: BrowserStore
     @Binding var isShowingSettings: Bool
+    var style: HorizontalTabStripStyle = .classic
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 3) {
-                Button {
-                    isShowingSettings = true
-                } label: {
-                    Label("Settings", systemImage: "gearshape.fill")
-                        .font(.system(size: 12.5))
-                        .lineLimit(1)
-                        .padding(.horizontal, 10)
-                        .frame(height: 28)
-                        .background(
-                            isShowingSettings ? HeliumTheme.selected : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        )
+                if isShowingSettings {
+                    HorizontalSettingsTabRow {
+                        isShowingSettings = false
+                    }
                 }
-                .buttonStyle(.plain)
 
                 ForEach(browser.tabs) { tab in
                     HorizontalTabRow(tab: tab) {
@@ -251,10 +281,187 @@ struct HorizontalTabStrip: View {
         }
         .frame(height: 34)
         .foregroundStyle(HeliumTheme.primaryText)
-        .background(HeliumTheme.sidebar)
-        .overlay(alignment: .bottom) {
+        .background(style == .dynamic ? HeliumTheme.toolbar : HeliumTheme.sidebar)
+        .overlay(alignment: style == .dynamic ? .top : .bottom) {
             Rectangle().fill(HeliumTheme.subtleBorder).frame(height: 0.5)
         }
+        .accessibilityLabel(style == .dynamic ? "Dynamic tabs" : "Tabs")
+    }
+}
+
+struct CompactTabStrip: View {
+    @EnvironmentObject private var browser: BrowserStore
+    @Binding var isShowingSettings: Bool
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 2) {
+                if isShowingSettings {
+                    CompactSettingsTabRow { isShowingSettings = false }
+                }
+
+                ForEach(browser.tabs) { tab in
+                    CompactTabRow(tab: tab) {
+                        browser.select(tab)
+                        isShowingSettings = false
+                    }
+                    .environmentObject(browser)
+                }
+
+                Button {
+                    browser.newTab()
+                    isShowingSettings = false
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 11, weight: .medium))
+                        .frame(width: 27, height: 27)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("New tab")
+            }
+        }
+        .frame(minWidth: 96, maxWidth: 360, minHeight: 30, maxHeight: 30)
+        .accessibilityLabel("Compact tabs")
+    }
+}
+
+private struct VerticalSettingsTabRow: View {
+    let isExpanded: Bool
+    let close: () -> Void
+
+    var body: some View {
+        Button(action: close) {
+            if isExpanded {
+                HStack(spacing: 7) {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 12, weight: .medium))
+                        .frame(width: 18, height: 18)
+                    Text("Settings")
+                        .font(.system(size: 12.5))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .frame(width: 20, height: 24)
+                }
+                .padding(.leading, 7)
+                .padding(.trailing, 3)
+                .frame(height: 30)
+                .background(HeliumTheme.selected, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            } else {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 12, weight: .medium))
+                    .frame(width: 30, height: 30)
+                    .background(HeliumTheme.selected, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(HeliumTheme.primaryText)
+        .padding(.horizontal, 6)
+        .accessibilityLabel("Close Settings tab")
+        .accessibilityAddTraits(.isSelected)
+    }
+}
+
+private struct HorizontalSettingsTabRow: View {
+    let close: () -> Void
+
+    var body: some View {
+        Button(action: close) {
+            HStack(spacing: 7) {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 11.5, weight: .medium))
+                Text("Settings")
+                    .font(.system(size: 12.5))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Image(systemName: "xmark")
+                    .font(.system(size: 9.5, weight: .semibold))
+                    .frame(width: 20, height: 24)
+            }
+            .padding(.leading, 9)
+            .padding(.trailing, 3)
+            .frame(width: 190, height: 31)
+            .background(HeliumTheme.selected, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Close Settings tab")
+        .accessibilityAddTraits(.isSelected)
+    }
+}
+
+private struct CompactSettingsTabRow: View {
+    let close: () -> Void
+
+    var body: some View {
+        Button(action: close) {
+            HStack(spacing: 5) {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 10.5, weight: .medium))
+                Text("Settings")
+                    .font(.system(size: 11.5))
+                    .lineLimit(1)
+                Image(systemName: "xmark")
+                    .font(.system(size: 8.5, weight: .semibold))
+            }
+            .padding(.horizontal, 7)
+            .frame(width: 116, height: 27)
+            .background(HeliumTheme.selected, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Close Settings tab")
+        .accessibilityAddTraits(.isSelected)
+    }
+}
+
+private struct CompactTabRow: View {
+    @EnvironmentObject private var browser: BrowserStore
+    @ObservedObject var tab: BrowserTab
+    let select: () -> Void
+
+    private var isSelected: Bool { browser.selectedTabID == tab.id }
+    private var accessibilityTitle: String {
+        tab.isPrivate ? "Incognito tab, \(tab.title)" : "Tab, \(tab.title)"
+    }
+    private var closeAccessibilityTitle: String {
+        tab.isPrivate ? "Close incognito tab, \(tab.title)" : "Close \(tab.title)"
+    }
+
+    var body: some View {
+        HStack(spacing: 5) {
+            TabFavicon(tab: tab)
+            Text(tab.title)
+                .font(.system(size: 11.5))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                browser.close(tab)
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 8.5, weight: .semibold))
+                    .frame(width: 17, height: 21)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(closeAccessibilityTitle)
+        }
+        .padding(.leading, 7)
+        .padding(.trailing, 2)
+        .frame(width: 126, height: 27)
+        .background(
+            browser.selectedTabID == tab.id ? HeliumTheme.selected : Color.clear,
+            in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+        )
+        .contentShape(Rectangle())
+        .onTapGesture(perform: select)
+        .contextMenu {
+            TabContextMenuItems(tab: tab)
+                .environmentObject(browser)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilityTitle)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAction(named: "Select tab", select)
+        .accessibilityAction(named: "Close tab") { browser.close(tab) }
     }
 }
 
@@ -262,6 +469,14 @@ private struct HorizontalTabRow: View {
     @EnvironmentObject private var browser: BrowserStore
     @ObservedObject var tab: BrowserTab
     let select: () -> Void
+
+    private var isSelected: Bool { browser.selectedTabID == tab.id }
+    private var accessibilityTitle: String {
+        tab.isPrivate ? "Incognito tab, \(tab.title)" : "Tab, \(tab.title)"
+    }
+    private var closeAccessibilityTitle: String {
+        tab.isPrivate ? "Close incognito tab, \(tab.title)" : "Close \(tab.title)"
+    }
 
     var body: some View {
         HStack(spacing: 7) {
@@ -278,23 +493,26 @@ private struct HorizontalTabRow: View {
                     .frame(width: 20, height: 24)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Close \(tab.title)")
+            .accessibilityLabel(closeAccessibilityTitle)
         }
         .padding(.leading, 9)
         .padding(.trailing, 3)
-        .frame(width: 178, height: 28)
+        .frame(width: 190, height: 31)
         .background(
             browser.selectedTabID == tab.id ? HeliumTheme.selected : Color.clear,
-            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
         )
         .contentShape(Rectangle())
         .onTapGesture(perform: select)
         .contextMenu {
-            Button("Close Tab", systemImage: "xmark") { browser.close(tab) }
-            Button("Open in Split View", systemImage: "rectangle.split.2x1") {
-                browser.openInSplitView(tab)
-            }
+            TabContextMenuItems(tab: tab)
+                .environmentObject(browser)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilityTitle)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAction(named: "Select tab", select)
+        .accessibilityAction(named: "Close tab") { browser.close(tab) }
     }
 }
 
@@ -306,6 +524,12 @@ private struct VerticalTabRow: View {
     let select: () -> Void
 
     private var isSelected: Bool { browser.selectedTabID == tab.id }
+    private var accessibilityTitle: String {
+        tab.isPrivate ? "Incognito tab, \(tab.title)" : "Tab, \(tab.title)"
+    }
+    private var closeAccessibilityTitle: String {
+        tab.isPrivate ? "Close incognito tab, \(tab.title)" : "Close \(tab.title)"
+    }
 
     var body: some View {
         Group {
@@ -314,13 +538,11 @@ private struct VerticalTabRow: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: select)
         .contextMenu {
-            Button("Close Tab", systemImage: "xmark") { browser.close(tab) }
-            Button("Open in Split View", systemImage: "rectangle.split.2x1") {
-                browser.openInSplitView(tab)
-            }
+            TabContextMenuItems(tab: tab)
+                .environmentObject(browser)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(tab.title)
+        .accessibilityLabel(accessibilityTitle)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityAction(named: "Select tab", select)
         .accessibilityAction(named: "Close tab") { browser.close(tab) }
@@ -343,14 +565,14 @@ private struct VerticalTabRow: View {
                     .frame(width: 20, height: 24)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Close \(tab.title)")
+            .accessibilityLabel(closeAccessibilityTitle)
         }
         .padding(.leading, 7)
         .padding(.trailing, 3)
-        .frame(height: 32)
+        .frame(height: 30)
         .background(
             isSelected ? HeliumTheme.selected : Color.clear,
-            in: RoundedRectangle(cornerRadius: 5, style: .continuous)
+            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
         )
     }
 
@@ -359,8 +581,65 @@ private struct VerticalTabRow: View {
             .frame(width: 30, height: 30)
             .background(
                 isSelected ? HeliumTheme.selected : Color.clear,
-                in: RoundedRectangle(cornerRadius: 5, style: .continuous)
+                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
             )
+    }
+}
+
+private struct TabContextMenuItems: View {
+    @EnvironmentObject private var browser: BrowserStore
+    @ObservedObject var tab: BrowserTab
+
+    private var index: Int? {
+        browser.tabs.firstIndex { $0.id == tab.id }
+    }
+
+    var body: some View {
+        Button(tab.isLoading ? "Stop Loading" : "Reload", systemImage: tab.isLoading ? "xmark" : "arrow.clockwise") {
+            tab.reloadOrStop()
+        }
+        Button("Duplicate Tab", systemImage: "plus.square.on.square") {
+            browser.newTab(isPrivate: tab.isPrivate, url: tab.url)
+        }
+        if let url = tab.url {
+            Button("Copy URL", systemImage: "link") {
+                UIPasteboard.general.string = url.absoluteString
+            }
+        }
+        Button("Open in Split View", systemImage: "rectangle.split.2x1") {
+            browser.openInSplitView(tab)
+        }
+
+        Divider()
+
+        Button("Close Tabs to Left", systemImage: "rectangle.leadinghalf.inset.filled") {
+            closeTabsToLeft()
+        }
+        .disabled((index ?? 0) == 0)
+
+        Button("Close Tabs to Right", systemImage: "rectangle.trailinghalf.inset.filled") {
+            closeTabsToRight()
+        }
+        .disabled((index ?? max(browser.tabs.count - 1, 0)) >= browser.tabs.count - 1)
+
+        Button("Close Other Tabs", systemImage: "rectangle.on.rectangle.slash") {
+            browser.tabs.filter { $0.id != tab.id }.forEach(browser.close)
+        }
+        .disabled(browser.tabs.count <= 1)
+
+        Button("Close Tab", systemImage: "xmark") {
+            browser.close(tab)
+        }
+    }
+
+    private func closeTabsToLeft() {
+        guard let index else { return }
+        Array(browser.tabs.prefix(index)).forEach(browser.close)
+    }
+
+    private func closeTabsToRight() {
+        guard let index, index + 1 < browser.tabs.count else { return }
+        Array(browser.tabs.suffix(from: index + 1)).forEach(browser.close)
     }
 }
 
@@ -369,7 +648,14 @@ private struct TabFavicon: View {
 
     var body: some View {
         Group {
-            if tab.url == nil {
+            if tab.isPrivate {
+                // AsyncImage uses URLSession caching outside the tab's
+                // non-persistent WKWebsiteDataStore, so private tabs always use
+                // a local incognito glyph instead of making a favicon request.
+                Image(systemName: "eyeglasses")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(HeliumTheme.primaryText)
+            } else if tab.url == nil {
                 Image(systemName: "asterisk")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(HeliumTheme.primaryText)
@@ -386,6 +672,7 @@ private struct TabFavicon: View {
             }
         }
         .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
     }
 
     private var fallback: some View {
