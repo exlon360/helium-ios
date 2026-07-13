@@ -108,6 +108,32 @@ struct PrivacyTests {
         #expect(all.contains { action($0) == "block-cookies" && trigger($0)["load-type"] == nil })
     }
 
+    @Test func braveSupplementContainsOnlyNativeControls() throws {
+        let settings = PrivacySettings(
+            blockScripts: true,
+            adsBlocking: .aggressive,
+            trackersBlocking: .aggressive,
+            cookieBlocking: .thirdParty,
+            blockCookieNotices: true,
+            blockSocialWidgets: false,
+            blockRemoteFonts: true,
+            blockMedia: true,
+            blockPopups: true
+        )
+        let json = try ContentBlockerRuleGenerator.makeSupplementalJSON(settings: settings)
+        let rules = try #require(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]]
+        )
+        #expect(rules.count < 100)
+        #expect(rules.contains { action($0) == "block-cookies" })
+        let resourceTypes = rules.compactMap { trigger($0)["resource-type"] as? [String] }.flatMap { $0 }
+        #expect(resourceTypes.contains("font"))
+        #expect(resourceTypes.contains("media"))
+        #expect(resourceTypes.contains("popup"))
+        #expect(resourceTypes.contains("script"))
+        #expect(!json.contains("doubleclick"))
+    }
+
     @Test func separateResourceAndAnnoyanceOptionsAreIndependent() throws {
         var settings = minimal()
         let securityBaseline = try decodedRules(settings: settings)

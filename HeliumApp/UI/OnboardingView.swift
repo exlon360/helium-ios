@@ -204,7 +204,7 @@ struct HeliumOnboardingView: View {
 
                 OnboardingToggleCard(
                     title: "Allow downloading filter lists for Shields",
-                    description: "Saved for Helium compatibility. Shields currently uses bundled WebKit content-blocking rules; remote list updates are not available in this build.",
+                    description: "Saved for Helium compatibility. Shields uses a pinned Brave filter snapshot compiled on-device into WebKit rules; remote list updates are not available in this build.",
                     isOn: $filterUpdates,
                     isEnabled: servicesEnabled
                 )

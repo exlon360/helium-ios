@@ -14,7 +14,7 @@ enum PrivacyRuleState: Equatable {
 }
 
 struct BrowserPrivacyConfiguration {
-    let ruleList: WKContentRuleList?
+    let ruleLists: [WKContentRuleList]
     let settings: PrivacySettings
     let ruleState: PrivacyRuleState
 }
@@ -189,12 +189,16 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable {
         guard let configuration = privacyConfigurationProvider?(url) else { return }
         let settings = configuration.settings.effective
         currentPrivacy = settings
-        hasContentRuleList = configuration.ruleList != nil
+        hasContentRuleList = !configuration.ruleLists.isEmpty
         privacyMetrics = PagePrivacyMetrics(ruleState: configuration.ruleState)
 
+        // Fail closed when Shields is enabled and there is no last-known-good
+        // list. The user can still use the app chrome or turn Shields off, but
+        // a compilation failure must never silently release an unfiltered
+        // pending navigation.
         let isWaitingForRequiredRules = settings.shieldLevel != .off
             && !hasContentRuleList
-            && configuration.ruleState == .updating
+            && configuration.ruleState != .off
         privacyConfigured = !isWaitingForRequiredRules
         guard privacyConfigured else {
             // Keep the last installed controller state on the visible document
@@ -206,8 +210,10 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable {
         let controller = webView.configuration.userContentController
         controller.removeAllContentRuleLists()
         controller.removeAllUserScripts()
-        if let ruleList = configuration.ruleList, settings.shieldLevel != .off {
-            controller.add(ruleList)
+        if settings.shieldLevel != .off {
+            for ruleList in configuration.ruleLists {
+                controller.add(ruleList)
+            }
         }
         if settings.shieldLevel != .off,
            settings.blockFingerprinting || settings.sendGlobalPrivacyControl || settings.sendDoNotTrack {

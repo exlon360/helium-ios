@@ -21,7 +21,7 @@ An **unofficial community port** of the Helium browser experience, rebuilt in Sw
 - Independent restorable iPad windows, private iPad windows, and safe iPhone tab fallbacks
 - iPad two-page split view with independent active-pane focus for the toolbar, address field, Shields, and menu
 - Address/search field with HTTPS-first navigation, common local `!bangs`, live tab search, Home/search-engine routing, and global page zoom
-- WebKit content-rule blocker backed by an on-device snapshot of 8,000 ad/tracker host filters derived from uAssets, EasyList, and EasyPrivacy
+- Brave's real `adblock-rust` iOS converter, backed by the six default-enabled Brave iOS filter components and applied through WebKit content rules
 - Per-site Shields override, standard/aggressive modes, script blocking, and fingerprint hardening
 - Real `WKDownload` handling with collision-safe filenames, Quick Look, share/delete actions, Files app visibility, and download-completion preferences
 - Bookmarks bar, saved tab groups, local history, six search-engine choices, share sheet, and find/reload/back/forward basics
@@ -36,7 +36,7 @@ For that reason, Blink is **not** hidden behind a fake setting in this project. 
 
 ## Build
 
-Requirements: macOS, Xcode 16 or newer, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Requirements: macOS, Xcode 16 or newer, and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The prebuilt Brave static XCFramework is checked in; Rust is needed only when rebuilding that dependency.
 
 ```sh
 brew install xcodegen
@@ -62,6 +62,18 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift test
 
 The checked-in `HeliumUITests` target verifies the vertical-tab shell, settings route, and Shields panel on iPhone and iPad simulators.
 
+For older KSign builds, first make an unsigned Release device build, then use the legacy packager. It creates a flat arm64 IPA with no nested frameworks or provisioning profile and adds a replaceable dual-hash ad-hoc signature so the Mach-O already contains the signature slot older signers expect:
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+  xcodebuild -project Helium.xcodeproj -scheme Helium \
+  -configuration Release -destination 'generic/platform=iOS' \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+  CONFIGURATION_BUILD_DIR=/tmp/helium-release build
+
+Scripts/package-legacy-ipa.sh /tmp/helium-release/Helium.app helium.ipa
+```
+
 `Config/ios-ci.yml.example` can be copied to `.github/workflows/ios.yml` to enable the included CI checks. GitHub credentials need `workflow` scope for that path.
 
 ## Default-browser entitlement
@@ -70,13 +82,19 @@ Apple separately approves the `com.apple.developer.web-browser` entitlement. Aft
 
 ## Privacy model
 
-Block rules are compiled on-device by `WKContentRuleListStore`. The bundled snapshot contains 4,000 ad hosts and 4,000 tracker hosts sourced from the uBlock Origin uAssets project and EasyList/EasyPrivacy, with extra third-party path heuristics in Aggressive mode. Private tabs use `WKWebsiteDataStore.nonPersistent()`, do not write history or download metadata, and do not load remote favicons. Settings and filter data live on-device.
+The blocker calls Brave's MPL-2.0 `adblock-rust` 0.12.5 converter on-device, using the same network-only conversion and 150,000-rule limit as current Brave iOS. It also makes a second conversion pass for the cosmetic rules that Apple's public API can express. Standard mode adds Brave's first-party exception; Aggressive leaves those requests eligible for blocking.
 
-This is a strong WebKit-native blocker, but it is not a claim of feature parity with Brave's engine-level Shields or the official desktop Helium/uBlock fork. WebKit content rules cannot reproduce every uBlock scriptlet, procedural cosmetic filter, or Chromium network hook, so no fixed ad-block test score is guaranteed. A production release should add signed filter-list updates and ongoing regression tests.
+The pinned Brave mirror snapshot contains all six currently default-enabled iOS components: default ads, default privacy, iOS-specific fixes, first-party rules, cookie notices, and mobile promos. Its 34 component inputs (33 unique upstream files after resolving active includes) cover EasyList, EasyPrivacy, uBlock Origin, Brave-specific rules, and URLhaus. uBO conditionals are evaluated for mobile WebKit before about 124,000 supported network rules and 58,000 supported cosmetic rules convert without truncation. The source manifest, checksums, include pins, and preprocessing environment are in `HeliumApp/Resources/BraveFilters/manifest.json`.
+
+Rules are compiled by `WKContentRuleListStore`. Private tabs use `WKWebsiteDataStore.nonPersistent()`, do not write history or download metadata, and do not load remote favicons. Settings and filter data stay on-device.
+
+This uses genuine Brave blocking code and Brave's current lists, but WKWebView still cannot expose every hook used by the full Brave browser. Unsupported uBO scriptlets, redirects, procedural cosmetics, and Chromium network interception are skipped, so no fixed ad-block test score is guaranteed. A production release should add signed filter-list updates and ongoing regression tests.
 
 ## License and upstream
 
-This repository is GPL-3.0-only to remain compatible with Helium's licensing direction. Helium-specific upstream code is GPL-3.0, while imported Chromium portions retain their original licenses. This repository is a clean Swift reimplementation and does not include Chromium or upstream Helium source.
+This repository is GPL-3.0-only to remain compatible with Helium's licensing direction. The linked Brave `adblock-rust` code and Brave filter components remain MPL-2.0; uAssets and EasyList/EasyPrivacy retain their upstream GPL-compatible licenses. This repository does not include Chromium or upstream Helium browser source.
+
+`Scripts/update-rust-notices.rb` regenerates the complete dependency inventory and license texts bundled in the app whenever the Rust lockfile changes.
 
 - Official Helium: <https://github.com/imputnet/helium>
 - Official site: <https://helium.computer/>

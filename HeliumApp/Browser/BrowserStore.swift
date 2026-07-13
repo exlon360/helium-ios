@@ -22,11 +22,6 @@ struct BrowserDownloadResult {
     let securityScopedDirectory: URL?
 }
 
-private struct EncodedPrivacyProfile: Sendable {
-    let settings: PrivacySettings
-    let json: String
-}
-
 @MainActor
 enum BrowserDownloadStorage {
     private static var reservedPaths: Set<String> = []
@@ -324,8 +319,11 @@ final class BrowserStore: ObservableObject {
     private let sharedData: BrowserSharedData
     private var sharedDataSubscriptions: Set<AnyCancellable> = []
     private var privacyUpdateTask: Task<Void, Never>?
-    private var currentRuleList: WKContentRuleList?
-    private var compiledRuleLists: [PrivacySettings: WKContentRuleList] = [:]
+    private var currentRuleLists: [WKContentRuleList] = []
+    private var compiledRuleLists: [PrivacySettings: [WKContentRuleList]] = [:]
+    /// BrowserStore is main-actor isolated, so this cache is safely shared by
+    /// every iPad scene instead of recompiling the same identifiers per window.
+    private static var sharedCompiledBraveRuleLists: [String: WKContentRuleList] = [:]
     private var privateSitePrivacyOverrides: [String: SitePrivacyOverride] = [:]
     private var isCompilingPrivacy = true
     private let sessionKey: String
@@ -399,7 +397,7 @@ final class BrowserStore: ObservableObject {
         }
         if select { selectedTabID = tab.id }
         persistSession()
-        if currentRuleList == nil { schedulePrivacyUpdate() }
+        if currentRuleLists.isEmpty { schedulePrivacyUpdate() }
         return tab
     }
 
@@ -711,14 +709,16 @@ final class BrowserStore: ObservableObject {
             effectivePrivacy(forHost: $0, isPrivate: true)
         }.filter { $0.shieldLevel != .off })
         let profileSnapshot = Array(profiles)
+        let compiledSnapshot = Self.sharedCompiledBraveRuleLists
         privacyUpdateTask = Task { [weak self] in
             do {
                 let generationTask = Task.detached(priority: .userInitiated) {
-                    try profileSnapshot.map { profile in
+                    var encodedCache: [String: BraveEncodedRuleList] = [:]
+                    return try profileSnapshot.map { profile in
                         try Task.checkCancellation()
-                        return EncodedPrivacyProfile(
+                        return try BraveContentBlocker.makeProfile(
                             settings: profile,
-                            json: try ContentBlockerRuleGenerator.makeJSON(settings: profile)
+                            cache: &encodedCache
                         )
                     }
                 }
@@ -727,25 +727,46 @@ final class BrowserStore: ObservableObject {
                 } onCancel: {
                     generationTask.cancel()
                 }
-                var newlyCompiled: [PrivacySettings: WKContentRuleList] = [:]
+                var newlyCompiledRuleLists: [String: WKContentRuleList] = [:]
+                var newlyCompiledProfiles: [PrivacySettings: [WKContentRuleList]] = [:]
                 for encodedProfile in encodedProfiles {
                     try Task.checkCancellation()
-                    let list = try await WKContentRuleListStore.default().compileContentRuleList(
-                        forIdentifier: Self.ruleListIdentifier(for: encodedProfile.settings),
-                        encodedContentRuleList: encodedProfile.json
-                    )
-                    newlyCompiled[encodedProfile.settings] = list
+                    var profileLists: [WKContentRuleList] = []
+                    for encodedRuleList in encodedProfile.ruleLists {
+                        try Task.checkCancellation()
+                        if let existing = newlyCompiledRuleLists[encodedRuleList.identifier]
+                            ?? compiledSnapshot[encodedRuleList.identifier] {
+                            profileLists.append(existing)
+                            continue
+                        }
+                        if let persisted = try await WKContentRuleListStore.default()
+                            .contentRuleList(forIdentifier: encodedRuleList.identifier) {
+                            newlyCompiledRuleLists[encodedRuleList.identifier] = persisted
+                            profileLists.append(persisted)
+                            continue
+                        }
+                        guard let list = try await WKContentRuleListStore.default().compileContentRuleList(
+                            forIdentifier: encodedRuleList.identifier,
+                            encodedContentRuleList: encodedRuleList.json
+                        ) else {
+                            throw BraveContentBlockerError.compilationFailed(encodedRuleList.identifier)
+                        }
+                        newlyCompiledRuleLists[encodedRuleList.identifier] = list
+                        profileLists.append(list)
+                    }
+                    newlyCompiledProfiles[encodedProfile.settings] = profileLists
                 }
                 guard !Task.isCancelled, let self else { return }
                 // Commit only after every profile compiled. A partial failure
                 // therefore cannot replace a coherent last-known-good set.
-                self.compiledRuleLists.merge(newlyCompiled) { _, new in new }
+                Self.sharedCompiledBraveRuleLists.merge(newlyCompiledRuleLists) { _, new in new }
+                self.compiledRuleLists.merge(newlyCompiledProfiles) { _, new in new }
                 if global.shieldLevel == .off {
-                    self.currentRuleList = nil
+                    self.currentRuleLists = []
                 } else {
-                    self.currentRuleList = newlyCompiled[global]
+                    self.currentRuleLists = newlyCompiledProfiles[global]
                         ?? self.compiledRuleLists[global]
-                        ?? self.currentRuleList
+                        ?? self.currentRuleLists
                 }
                 self.isCompilingPrivacy = false
                 self.privacyError = nil
@@ -772,7 +793,7 @@ final class BrowserStore: ObservableObject {
         tab.configurePrivacy { [weak self, weak tab] url in
             guard let self, let tab else {
                 return BrowserPrivacyConfiguration(
-                    ruleList: nil,
+                    ruleLists: [],
                     settings: PrivacySettings(shieldLevel: .off),
                     ruleState: .unavailable
                 )
@@ -829,39 +850,27 @@ final class BrowserStore: ObservableObject {
     private func privacyConfiguration(for url: URL?, isPrivate: Bool) -> BrowserPrivacyConfiguration {
         let settings = effectivePrivacy(for: url, isPrivate: isPrivate)
         guard settings.shieldLevel != .off else {
-            return BrowserPrivacyConfiguration(ruleList: nil, settings: settings, ruleState: .off)
+            return BrowserPrivacyConfiguration(ruleLists: [], settings: settings, ruleState: .off)
         }
         if let exact = compiledRuleLists[settings] {
             let state: PrivacyRuleState
             if privacyError != nil { state = .lastKnownGood }
             else if isCompilingPrivacy { state = .updating }
             else { state = .active }
-            return BrowserPrivacyConfiguration(ruleList: exact, settings: settings, ruleState: state)
+            return BrowserPrivacyConfiguration(ruleLists: exact, settings: settings, ruleState: state)
         }
-        if let currentRuleList {
+        if !currentRuleLists.isEmpty {
             return BrowserPrivacyConfiguration(
-                ruleList: currentRuleList,
+                ruleLists: currentRuleLists,
                 settings: settings,
                 ruleState: .lastKnownGood
             )
         }
         return BrowserPrivacyConfiguration(
-            ruleList: nil,
+            ruleLists: [],
             settings: settings,
             ruleState: isCompilingPrivacy ? .updating : .unavailable
         )
-    }
-
-    nonisolated private static func ruleListIdentifier(for settings: PrivacySettings) -> String {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        let data = (try? encoder.encode(settings)) ?? Data()
-        var hash: UInt64 = 14_695_981_039_346_656_037
-        for byte in data {
-            hash ^= UInt64(byte)
-            hash &*= 1_099_511_628_211
-        }
-        return "computer.helium.community.shields.\(String(hash, radix: 16))"
     }
 
     private func persist<T: Encodable>(_ value: T, key: String) {

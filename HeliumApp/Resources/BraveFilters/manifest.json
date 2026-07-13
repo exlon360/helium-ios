@@ -1,0 +1,494 @@
+{
+  "adblock_rust_version": "0.12.5",
+  "brave_core_revision": "07d37f9ebbb777ce5c0c2f8c9d6e3b4827f1cff2",
+  "catalog_revision": "da7887026943b13dc1db9b56c08cf4d4a7142b70",
+  "catalog_url": "https://raw.githubusercontent.com/brave/adblock-resources/da7887026943b13dc1db9b56c08cf4d4a7142b70/filter_lists/list_catalog.json",
+  "mirror_revision": "46634bc6513a6902e2199383328c939c0d83cc5b",
+  "metadata_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/metadata.json",
+  "preprocess_environment": {
+    "cap_html_filtering": false,
+    "cap_ipaddress": true,
+    "env_chromium": false,
+    "env_firefox": false,
+    "env_mobile": true,
+    "env_mv3": false,
+    "env_safari": true,
+    "ext_ubol": false
+  },
+  "components": [
+    {
+      "uuid": "default",
+      "title": "Brave Default Adblock Filters",
+      "filename": "brave-default-adblock.txt",
+      "sha256": "c56656fb331417eed514374e22bf6a76349d67f511ac510faf9649c78099ac18",
+      "bytes": 5147088,
+      "sources": [
+        {
+          "title": "uBlock Origin Filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt",
+          "mirror_hash": "ae9ffb3dd1624d8fa7e3fc3381ff11a4",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/ae9ffb3dd1624d8fa7e3fc3381ff11a4.txt",
+          "sha256": "e1a43216575181ae136d1b4751132acfeb6bca5c1b8ced25cf973ae3960b5997",
+          "processed_sha256": "c82ee26558c420f03766338a0907713378619baa8c643beb491f2e1bac1e61b1",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-general.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2020.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2021.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2022.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2023.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2024.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2025.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2026.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/ubo-link-shorteners.txt",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-mobile.txt"
+          ]
+        },
+        {
+          "title": "uBlock Origin 2020 Filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2020.txt",
+          "mirror_hash": "02feff3bde8cfeb856b5a984166f3d17",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/02feff3bde8cfeb856b5a984166f3d17.txt",
+          "sha256": "2da51af5fadddae52460176402a77f2ad86b12607785ffe21b3139cba3ae3a6b",
+          "processed_sha256": "c7253ca78e1e94b4b75e1286bb8dcf037fd54f9decbd0a0de0086516c16a4016",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin 2021 Filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2021.txt",
+          "mirror_hash": "cd8adb04127fa78e505b15038da2c5dd",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/cd8adb04127fa78e505b15038da2c5dd.txt",
+          "sha256": "723c8ac688ad201571e648ca719d7ef29ee512e18fe600db27691d588c7bab37",
+          "processed_sha256": "f9ffc54fac2238853405ff4ea85e9b7db07a4595d23f25ef3d90a6e1811b6d17",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin 2022 Filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2022.txt",
+          "mirror_hash": "9d9e378034eb05802bfa93b993fd1430",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/9d9e378034eb05802bfa93b993fd1430.txt",
+          "sha256": "e1d3d23e7f88279ef357b91a000d0a440e2c0999602ccc92795f7c28ccbfe6bf",
+          "processed_sha256": "15afebca85775cd3ea9add191918926356fc03dc482c0a4cb53dd702586d0369",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin 2023 Filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2023.txt",
+          "mirror_hash": "cf0efe1e58eff7b9afc0f1177dfbcf54",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/cf0efe1e58eff7b9afc0f1177dfbcf54.txt",
+          "sha256": "58176608ae94623c6279fc3d4d946747b12d029737f618ee455203c6dd470bba",
+          "processed_sha256": "ec18a2362d0c5f690c5752797de067ae66b4d763b44d6834b6c8bb24648b105e",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin 2024 Filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2024.txt",
+          "mirror_hash": "6cac37cc9b160f7dd2527600c03dbade",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/6cac37cc9b160f7dd2527600c03dbade.txt",
+          "sha256": "79c70081f914836872997f99827b009919b4e24c150cf3640e209b03402ad4b2",
+          "processed_sha256": "534a9ed144d582c349091f88155a43416fad43e54c5057e6c0fc841147d8f9fd",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin 2025 Filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2025.txt",
+          "mirror_hash": "05f1f0fd3b9dea5dd09aad15907dc9c4",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/05f1f0fd3b9dea5dd09aad15907dc9c4.txt",
+          "sha256": "48fee80cfd6242f86a4859951ab93f058566e642ac9ded68c2686e1ba94bf2dc",
+          "processed_sha256": "6b67afbbd7100c798bfd69fbede48d979181685575481ebaec03dde7af3c6e38",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin 2026 Filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-2026.txt",
+          "mirror_hash": "1494f571391c2b0d482a98fc733ce683",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/1494f571391c2b0d482a98fc733ce683.txt",
+          "sha256": "964ec7231f28fa101d2616d521bb747df61f26601ccb09e41063ad00e124549f",
+          "processed_sha256": "50dca1b9f5b4954fe8ab2eb115cd07491b358376afe8bd63c224a0e3ddeba32a",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin filters - General",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-general.txt",
+          "mirror_hash": "bb1e580946734c0273abf4679a5336e3",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/bb1e580946734c0273abf4679a5336e3.txt",
+          "sha256": "878cc7ede0cb4e7a3337bbe588c5283e60dfd6c1e1fab620da4b4cf1a9ab9006",
+          "processed_sha256": "7d3efda513439bdede7a26bfeed3a27555500bd74be7d549fcc077d73f0e30d8",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin filters - Badware risks",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/badware.txt",
+          "mirror_hash": "38bc00964cd4ba23382eb09ae85b4c7a",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/38bc00964cd4ba23382eb09ae85b4c7a.txt",
+          "sha256": "5b9e7243d2db9b3e8c11c7f60ddd26faa6acbf32be65a864fef323d6859fb705",
+          "processed_sha256": "32a4aa8a54c2d68a9cb52204926001c9fd00e1ccc44f571547ab08c0fa6ad97a",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin filters – Resource abuse",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/resource-abuse.txt",
+          "mirror_hash": "a2110ccadb2cc5844ea31147df107b6a",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/a2110ccadb2cc5844ea31147df107b6a.txt",
+          "sha256": "26e89c6dab190b00e18f4be32f6a2660480572cfb6ec2cf67b382053b2cf5269",
+          "processed_sha256": "26e89c6dab190b00e18f4be32f6a2660480572cfb6ec2cf67b382053b2cf5269",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin filters - Unbreak",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/unbreak.txt",
+          "mirror_hash": "16a7eea307e514555cd53141129e3f86",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/16a7eea307e514555cd53141129e3f86.txt",
+          "sha256": "f93a3b2156ca73d31b35a41669c8c5011cf4519e91d0eb645d59c116683b0d31",
+          "processed_sha256": "32ea30fb968ee2f2c5731f13ac95dd14f73f49d8f2f6bd55ecb401dfb9038a4b",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin filters - Quick Fixes",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/quick-fixes.txt",
+          "mirror_hash": "cda62f817e1c2d2b18cbecd51baa9eb2",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/cda62f817e1c2d2b18cbecd51baa9eb2.txt",
+          "sha256": "0c685fff59dd0b8a7dfe41fd0b15c2481fdf04e1c0e0a92f9f419db71f3aab39",
+          "processed_sha256": "7f9a4c66fc2bafc2cada738ef191cbfe9d7c742a6628476585c50e00c1e04f49",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin filters - link shortners",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/ubo-link-shorteners.txt",
+          "mirror_hash": "dc1709b9d63f23e8939176e0e552b31a",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/dc1709b9d63f23e8939176e0e552b31a.txt",
+          "sha256": "1a8c05dc114d86ade25700075713ed978fae7193a2229460fd852ffeaa4fd7e2",
+          "processed_sha256": "eeed61ae55c10b989f5e5917f3218621a17a941d725326c23637a214191678d3",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "EasyList",
+          "source_url": "https://easylist.to/easylist/easylist.txt",
+          "mirror_hash": "17ba74de8f13543dbff29e37b3ce125d",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/17ba74de8f13543dbff29e37b3ce125d.txt",
+          "sha256": "b20ba60e35a2f7e757acdf8f47e4d07ce826c5b269aac437259acf2bc5341a65",
+          "processed_sha256": "b20ba60e35a2f7e757acdf8f47e4d07ce826c5b269aac437259acf2bc5341a65",
+          "license": "GPL-3.0-or-later OR CC-BY-SA-3.0-or-later",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "URLhaus Malicious URL Blocklist",
+          "source_url": "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-agh-online.txt",
+          "mirror_hash": "ddc1571fe6b9b84a87f03dbfd6ebe961",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/ddc1571fe6b9b84a87f03dbfd6ebe961.txt",
+          "sha256": "261de628f5ac697bc127d076f4206b893774445e088fc909a50ec1791f96adba",
+          "processed_sha256": "261de628f5ac697bc127d076f4206b893774445e088fc909a50ec1791f96adba",
+          "license": "MIT",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "Brave Unbreak",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-unbreak.txt",
+          "mirror_hash": "e1e8e0224bd4298c2237ec96baa66ad6",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/e1e8e0224bd4298c2237ec96baa66ad6.txt",
+          "sha256": "c7ec3a639e3b79f655bf9381c3d7ce52e1146f6dfe0e34229de3bd97fddec97f",
+          "processed_sha256": "7ed000736cd462c31816c74104ea64550bf523b36929c278f446d75f84f8beb6",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "Brave Specific",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-specific.txt",
+          "mirror_hash": "e8b588fd6284a3127c4b195d102b75bb",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/e8b588fd6284a3127c4b195d102b75bb.txt",
+          "sha256": "8cf8647afeb35dc3bfd81e7e9720a60acff886884a45af91e392405e397eb62b",
+          "processed_sha256": "8cf8647afeb35dc3bfd81e7e9720a60acff886884a45af91e392405e397eb62b",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "Brave Social",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-social.txt",
+          "mirror_hash": "cdb731cbf13557b97bae53ae22875fab",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/cdb731cbf13557b97bae53ae22875fab.txt",
+          "sha256": "b4a5abdf0388d3cf118096f370cab84d7578221733d27dd04e4bd52dad41a722",
+          "processed_sha256": "b4a5abdf0388d3cf118096f370cab84d7578221733d27dd04e4bd52dad41a722",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "Brave Unbreak",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-unbreak.txt",
+          "mirror_hash": "a1e25973d7f1fa978e3db67c3114dd5b",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/a1e25973d7f1fa978e3db67c3114dd5b.txt",
+          "sha256": "63a1fdc6aeebbb93b8c15602b6180c85f9aadfddfab200b7c8f4e0cc8ee76159",
+          "processed_sha256": "63a1fdc6aeebbb93b8c15602b6180c85f9aadfddfab200b7c8f4e0cc8ee76159",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "Brave Android-Specific Rules",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-android-specific.txt",
+          "mirror_hash": "389ecc29dfb3b3d0d9da7fe1ee8c3e5d",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/389ecc29dfb3b3d0d9da7fe1ee8c3e5d.txt",
+          "sha256": "2a12131a2b4b1f575e2336eef9f7273cff3312381c195cc6caaedc80d4668641",
+          "processed_sha256": "2a12131a2b4b1f575e2336eef9f7273cff3312381c195cc6caaedc80d4668641",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "SugarCoat Rules",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-sugarcoat.txt",
+          "mirror_hash": "f313ec3d39b11c0fc9471d9744c0b23e",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/f313ec3d39b11c0fc9471d9744c0b23e.txt",
+          "sha256": "1fa064de6651638c5235f3f4a57a206869daea92d5ac6f41e787342e17f07127",
+          "processed_sha256": "1fa064de6651638c5235f3f4a57a206869daea92d5ac6f41e787342e17f07127",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin mobile filters",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters-mobile.txt",
+          "sha256": "2a1064873d494d07e327ee600bd4906d0312b9564eeb1217dd1db91709f726ff",
+          "processed_sha256": "631e8f2caa84375dd01c613f835e586df46ef0306a681bc926d2bafce50842b5",
+          "license": "GPL-3.0",
+          "resolved_include": true,
+          "resolved_includes": [
+
+          ],
+          "pinned_revision": "ff192ff6ff81872f311a48ac0867f57f4c9c44c4",
+          "pinned_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/ff192ff6ff81872f311a48ac0867f57f4c9c44c4/filters/filters-mobile.txt"
+        }
+      ]
+    },
+    {
+      "uuid": "4D715457-307C-4383-8873-73A2FD263F71",
+      "title": "Brave Default Privacy Filters",
+      "filename": "brave-default-privacy.txt",
+      "sha256": "50415b332f8f4424a0813ec7133c729bff306ba70567c3c072ea2939763ea9fb",
+      "bytes": 1668288,
+      "sources": [
+        {
+          "title": "EasyPrivacy",
+          "source_url": "https://easylist.to/easylist/easyprivacy.txt",
+          "mirror_hash": "3017d28ef6b8789fc7064dbd848b8a7d",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/3017d28ef6b8789fc7064dbd848b8a7d.txt",
+          "sha256": "0b19abb2a0a28d28b4193e2b9075a3b3afef067f69138ab47acecb54081cd4de",
+          "processed_sha256": "0b19abb2a0a28d28b4193e2b9075a3b3afef067f69138ab47acecb54081cd4de",
+          "license": "GPL-3.0-or-later OR CC-BY-SA-3.0-or-later",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "uBlock Origin filters – Privacy",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt",
+          "mirror_hash": "13f98d8d5f325c971a19f3f1f48ae0ad",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/13f98d8d5f325c971a19f3f1f48ae0ad.txt",
+          "sha256": "b3147924f2009c7a1eb5f4af54e1a67d22055c64ef4615089a4531a91a2ad51d",
+          "processed_sha256": "bbf433c5d5ceac54d2aeb24e1d0c373f0d9dfe1a475275479fddc524cfc0bdfe",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/resource-abuse.txt"
+          ]
+        },
+        {
+          "title": "resource-abuse.txt",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/resource-abuse.txt",
+          "sha256": "26e89c6dab190b00e18f4be32f6a2660480572cfb6ec2cf67b382053b2cf5269",
+          "processed_sha256": "26e89c6dab190b00e18f4be32f6a2660480572cfb6ec2cf67b382053b2cf5269",
+          "license": "GPL-3.0",
+          "resolved_include": true,
+          "resolved_includes": [
+
+          ],
+          "mirror_hash": "a2110ccadb2cc5844ea31147df107b6a",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/a2110ccadb2cc5844ea31147df107b6a.txt"
+        }
+      ]
+    },
+    {
+      "uuid": "9F38E77A-64AA-4C5F-AF37-727CAE1266FF",
+      "title": "Brave IOS-Specific Filters",
+      "filename": "brave-ios-specific.txt",
+      "sha256": "ebee87236bc67a752fb614fe6a7ebb6d3abca0c50281d49373bad2762b58b2e6",
+      "bytes": 98419,
+      "sources": [
+        {
+          "title": "Brave IOS specific filters",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-ios-specific.txt",
+          "mirror_hash": "b8acf1f328fac4a2050a2d1c381e97ea",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/b8acf1f328fac4a2050a2d1c381e97ea.txt",
+          "sha256": "fe9d3529dd15d32acaddd022762eae321af2d5d049b20afa1efd87783b13f108",
+          "processed_sha256": "fe9d3529dd15d32acaddd022762eae321af2d5d049b20afa1efd87783b13f108",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "E99CBD02-FFD1-4651-9BDD-6A9ED7B87819",
+      "title": "Brave First Party Adblock Filters",
+      "filename": "brave-first-party.txt",
+      "sha256": "59f533559250e7232356fb906319a92b30b249e6e73e97c4c22935482381ac2c",
+      "bytes": 270418,
+      "sources": [
+        {
+          "title": "Brave First-Party Specific Filters",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-firstparty.txt",
+          "mirror_hash": "b85138f942539c8e8909d0c42779d662",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/b85138f942539c8e8909d0c42779d662.txt",
+          "sha256": "10af7151cd87ac09718ecd7f451ad3f3c0f00c05a5474889148052cb18aa4e8d",
+          "processed_sha256": "10af7151cd87ac09718ecd7f451ad3f3c0f00c05a5474889148052cb18aa4e8d",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "Brave First-Party Regional Filters",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-firstparty-regional.txt",
+          "mirror_hash": "abd01700e3d3207d30938a63cbbb929c",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/abd01700e3d3207d30938a63cbbb929c.txt",
+          "sha256": "c1a06034820b39de381746d9c4ee8251a29f56dbd9c609d404236f4b93d04e39",
+          "processed_sha256": "c1a06034820b39de381746d9c4ee8251a29f56dbd9c609d404236f4b93d04e39",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "AC023D22-AE88-4060-A978-4FEEEC4221693",
+      "title": "Cookie notice blocker",
+      "filename": "brave-cookie-notices.txt",
+      "sha256": "695dd76be7f0c9caa5292ec4bb6d434b9964072da9e575ab1ad2b529cfb1da4b",
+      "bytes": 1881454,
+      "sources": [
+        {
+          "title": "EasyList-Cookie",
+          "source_url": "https://secure.fanboy.co.nz/fanboy-cookiemonster_ubo.txt",
+          "mirror_hash": "21226fd9415f0fb27b35ba562e486258",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/21226fd9415f0fb27b35ba562e486258.txt",
+          "sha256": "78be7f92991f9e542840b08b79d090ff5f064bf98cec917f8fa13242b22427ae",
+          "processed_sha256": "e9481c9885dbc3ebd29bb5fed43ef2ea20ad771b3218dd137728fe93cbf12935",
+          "license": "CC-BY-3.0",
+          "resolved_includes": [
+            "https://secure.fanboy.co.nz/easylist_cookie_specific_uBO.txt"
+          ]
+        },
+        {
+          "title": "uBlock filters – Cookie Notices",
+          "source_url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/annoyances-cookies.txt",
+          "mirror_hash": "864f9042422206943366f2cb623c119e",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/864f9042422206943366f2cb623c119e.txt",
+          "sha256": "8a69c0d730ec095b91fcb74741ea2edf2b73068e91857a1d1df896031b1d09f3",
+          "processed_sha256": "92fb927a83a05aeea5b9455bf44d5fe94821405b412ecea11ca18aed48c11db5",
+          "license": "GPL-3.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "Brave-specific cookie additions",
+          "source_url": "https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/brave-cookie-specific.txt",
+          "mirror_hash": "dd525350fe6c5adf7283943bdbc1edd9",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/dd525350fe6c5adf7283943bdbc1edd9.txt",
+          "sha256": "4f7d8da9bed01c53728aa3a1c3170c021fc043ff3d10955e248c9b21817ce60f",
+          "processed_sha256": "4f7d8da9bed01c53728aa3a1c3170c021fc043ff3d10955e248c9b21817ce60f",
+          "license": "MPL-2.0",
+          "resolved_includes": [
+
+          ]
+        },
+        {
+          "title": "EasyList Cookie uBO-specific filters",
+          "source_url": "https://secure.fanboy.co.nz/easylist_cookie_specific_uBO.txt",
+          "sha256": "284e3052aa56775571007d5ae259053545c9830e055edc42987abd816653e4ac",
+          "processed_sha256": "284e3052aa56775571007d5ae259053545c9830e055edc42987abd816653e4ac",
+          "license": "CC-BY-3.0",
+          "resolved_include": true,
+          "resolved_includes": [
+
+          ],
+          "pinned_revision": "7bb2c5a06f207cf8de9ad5e333b2fa1de2819ed2",
+          "pinned_url": "https://raw.githubusercontent.com/easylist/easylist/7bb2c5a06f207cf8de9ad5e333b2fa1de2819ed2/easylist_cookie/easylist_cookie_specific_uBO.txt"
+        }
+      ]
+    },
+    {
+      "uuid": "2F3DCE16-A19A-493C-A88F-2E110FBD37D6",
+      "title": "Mobile app promo blocker",
+      "filename": "brave-mobile-promos.txt",
+      "sha256": "3ee517907fb4e4e939799a1e7bcf4aebd19f010b49e001bb2f6186683df21a12",
+      "bytes": 49846,
+      "sources": [
+        {
+          "title": "fanboy-mobile-notifications.txt",
+          "source_url": "https://secure.fanboy.co.nz/fanboy-mobile-notifications.txt",
+          "mirror_hash": "22ebdb620aeb3ac890b14970aeaeef2d",
+          "mirror_url": "https://raw.githubusercontent.com/brave/adblock-lists-mirror/46634bc6513a6902e2199383328c939c0d83cc5b/lists/22ebdb620aeb3ac890b14970aeaeef2d.txt",
+          "sha256": "1c2b5d1ac6a14bb6aa64e32bcd3b96e570b4082fd7d5d26544c4df4d18a00df4",
+          "processed_sha256": "9f0affbbb36c6cb5b274144629be048a1f267ebe87daee187189f900c94c66bc",
+          "license": "CC-BY-3.0",
+          "resolved_includes": [
+
+          ]
+        }
+      ]
+    }
+  ]
+}

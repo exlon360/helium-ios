@@ -407,6 +407,29 @@ public enum ContentBlockerRuleGenerator {
         Data(try makeJSON(settings: settings, exceptions: exceptions).utf8)
     }
 
+    /// Generates only the WebKit-native controls that are not supplied by the
+    /// Brave filter components. The app uses this beside adblock-rust output;
+    /// the full generator remains available as a no-Rust fallback and for the
+    /// platform-independent package tests.
+    public static func makeSupplementalJSON(
+        settings: PrivacySettings,
+        exceptions: [String] = []
+    ) throws -> String {
+        let object = rules(
+            settings: settings,
+            exceptions: exceptions,
+            includeBundledNetworkBaseline: false
+        )
+        guard JSONSerialization.isValidJSONObject(object) else {
+            throw ContentBlockerRuleError.invalidJSONObject
+        }
+        let data = try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+        guard let json = String(data: data, encoding: .utf8) else {
+            throw ContentBlockerRuleError.invalidUTF8
+        }
+        return json
+    }
+
     public static func makeJSON(preferences: BrowserPreferences, exceptions: [String] = []) throws -> String {
         try makeJSON(settings: preferences.privacy, exceptions: exceptions)
     }
@@ -424,15 +447,21 @@ public enum ContentBlockerRuleGenerator {
         return Array(Set(domains)).sorted()
     }
 
-    private static func rules(settings: PrivacySettings, exceptions: [String]) -> [[String: Any]] {
+    private static func rules(
+        settings: PrivacySettings,
+        exceptions: [String],
+        includeBundledNetworkBaseline: Bool = true
+    ) -> [[String: Any]] {
         let settings = settings.effective
         guard settings.shieldLevel != .off else { return [] }
         var result: [[String: Any]] = []
         let commonTypes = ["image", "style-sheet", "script", "font", "media", "raw", "popup", "svg-document"]
 
-        result += blockingRules(domains: securityDomains, resourceTypes: ["script", "raw"])
+        if includeBundledNetworkBaseline {
+            result += blockingRules(domains: securityDomains, resourceTypes: ["script", "raw"])
+        }
 
-        if settings.adsBlocking != .off {
+        if includeBundledNetworkBaseline, settings.adsBlocking != .off {
             result += blockingRules(
                 domains: adDomains,
                 resourceTypes: commonTypes,
@@ -446,7 +475,7 @@ public enum ContentBlockerRuleGenerator {
             }
         }
 
-        if settings.trackersBlocking != .off {
+        if includeBundledNetworkBaseline, settings.trackersBlocking != .off {
             result += blockingRules(
                 domains: trackerDomains,
                 resourceTypes: ["image", "script", "raw"],
